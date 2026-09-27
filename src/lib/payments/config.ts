@@ -29,7 +29,9 @@ export const PROVIDER_ENV: Record<PaymentProvider, EnvSpec> = {
   whop: {
     label: 'Whop',
     checkout: ['WHOP_PLAN_ID'],
-    webhook: ['WHOP_WEBHOOK_SECRET'],
+    // Whop's signing secret is commonly pasted as WHOP_WEBHOOK_KEY in local
+    // env files; either name is accepted.
+    webhook: ['WHOP_WEBHOOK_SECRET|WHOP_WEBHOOK_KEY'],
   },
   polar: {
     label: 'Polar',
@@ -73,7 +75,9 @@ const PROVIDER_ORDER: PaymentProvider[] = [
 ];
 
 function hasAll(vars: string[]): boolean {
-  return vars.every((name) => Boolean(process.env[name]));
+  // `A|B` in a spec means "either name counts" — the same secret under two
+  // key names, not two secrets you must both provide.
+  return vars.every((spec) => spec.split('|').some((name) => Boolean(process.env[name])));
 }
 
 export function canCheckout(slug: PaymentProvider): boolean {

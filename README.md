@@ -335,6 +335,33 @@ billing page don't change when you swap. Attribution works the same way too:
 whatever custom data we passed at checkout, then the customer id, then the
 email address as a last resort.
 
+### Paying before signup
+
+A buyer can pay on the public checkout link without ever having created an
+account, so the webhook finds no `profiles` row. Failing that request would
+make the provider retry for days against a row that is never going to appear,
+and dropping it would take their money and give them nothing.
+
+Instead the normalised update is parked in `pending_grants` (see
+`supabase/schema.sql`) and the endpoint still returns 200. The grant is
+claimed the moment that email gets a session — signup, the email-confirmation
+callback, and password login all call `claimPendingGrant()`
+(`src/lib/pending-grants.ts`), which copies the stored plan and status onto
+the new profile row, deletes the parked record, and sends the GitHub invite.
+
+Whop setup:
+
+- URL: `https://yourdomain.com/api/webhooks/whop`
+- events: `membership.activated`, `membership.deactivated`,
+  `payment.succeeded`, `payment.failed`, `payment.canceled`
+- signing secret → `WHOP_WEBHOOK_SECRET` (the name `WHOP_WEBHOOK_KEY` is
+  accepted too)
+
+Anything else in the event list is ignored. `membership.trial_ending_soon`,
+`membership.cancel_at_period_end_changed` and the informational `payment.*`
+events would otherwise map to a status like `trial_ending_soon` and read as
+"not active", downgrading a paying customer mid-renewal.
+
 ---
 
 ## 4. Lemon Squeezy

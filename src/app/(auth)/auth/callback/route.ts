@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { claimPendingGrant } from '@/lib/pending-grants';
 
 /**
  * OAuth / magic-link landing pad.
@@ -23,9 +24,16 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
+      // This path is how email-confirmation and OAuth signups get a session,
+      // so it is also where a buyer who paid before signing up has to be
+      // claimed. claimPendingGrant swallows its own failures.
+      if (data.user?.email) {
+        await claimPendingGrant(data.user.id, data.user.email);
+      }
+
       return NextResponse.redirect(new URL(next, url.origin));
     }
   }

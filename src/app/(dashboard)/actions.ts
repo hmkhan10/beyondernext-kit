@@ -4,6 +4,27 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { inviteCollaborator, isValidGithubUsername, type GithubAccess } from '@/lib/github';
+import { claimPendingGrant } from '@/lib/pending-grants';
+
+/**
+ * Claims a payment that arrived before this person had an account.
+ *
+ * Called from every place a session is born — signup, the email-confirmation
+ * callback, and password login — because that is the exact moment the profile
+ * row exists for a buyer who paid first.
+ *
+ * Takes no arguments on purpose: the email comes from the verified session,
+ * never from the client, so nobody can claim someone else's purchase.
+ */
+export async function claimPendingGrantForSession(): Promise<boolean> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user?.email) return false;
+  return claimPendingGrant(user.id, user.email);
+}
 
 export type GithubUpdateResult = {
   ok: boolean;

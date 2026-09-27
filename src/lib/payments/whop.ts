@@ -53,7 +53,7 @@ function statusFromEvent(type: string): string | null {
 }
 
 async function handleWebhook(rawBody: string, headers: Headers) {
-  const secret = process.env.WHOP_WEBHOOK_SECRET;
+  const secret = process.env.WHOP_WEBHOOK_SECRET ?? process.env.WHOP_WEBHOOK_KEY;
   if (!secret) {
     console.error('[whop] WHOP_WEBHOOK_SECRET is not set — rejecting event.');
     return { outcome: 'unauthorized', reason: 'not configured' } as const;

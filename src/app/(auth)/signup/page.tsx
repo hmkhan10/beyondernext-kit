@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { claimPendingGrantForSession } from '@/app/(dashboard)/actions';
 import { passwordMatches, signupSchema } from '@/lib/validations';
 import { logEvent } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
@@ -54,6 +55,10 @@ export default function SignupPage() {
     // bounce straight back to /login and look broken.
     if (data.session) {
       await logEvent('signup');
+      // A buyer who paid before signing up has a parked grant waiting for
+      // this email. Claim it before the onboarding page renders, so the
+      // first screen they see is already "pro".
+      await claimPendingGrantForSession();
       router.push('/');
       router.refresh();
       setLoading(false);

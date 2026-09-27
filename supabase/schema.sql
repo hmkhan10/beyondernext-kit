@@ -146,3 +146,34 @@ alter table public.profiles
 alter table public.profiles
   add constraint profiles_github_access_check
   check (github_access in ('none', 'pending', 'granted', 'failed'));
+
+-- ---------- pending grants -------------------------------------------
+-- The webhook found a paid event for an email with no profiles row: the
+-- buyer checked out before ever creating an account. Instead of dropping
+-- the payment (or failing the webhook and starting a retry storm), the
+-- normalised update is parked here and claimed the moment that email
+-- signs up — see src/lib/pending-grants.ts.
+--
+-- Service-role only. No policies at all means anon and authenticated
+-- can neither read nor write it, so nobody can claim someone else's
+-- purchase by guessing an address.
+-- --------------------------------------------------------------------
+
+create table if not exists public.pending_grants (
+  id              uuid primary key default gen_random_uuid(),
+  email           text not null,           -- stored lowercased
+  github_username text,                    -- null until checkout collects one
+  provider        text not null,
+  plan            text not null default 'pro' check (plan in ('free', 'pro')),
+  status          text,
+  price_id        text,
+  period_end      timestamptz,             -- keeps a monthly plan from reading as lifetime
+  customer_id     text,
+  subscription_id text,
+  created_at      timestamptz not null default now()
+);
+
+create unique index if not exists pending_grants_email_key
+  on public.pending_grants (email);
+
+alter table public.pending_grants enable row level security;

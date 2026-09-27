@@ -1,6 +1,7 @@
 import 'server-only';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { grantRepoAccessForUser } from '@/lib/github-access';
+import { recordPendingGrant } from '@/lib/pending-grants';
 import type { PaymentProvider, SubscriptionUpdate } from './types';
 
 /**
@@ -79,6 +80,15 @@ export async function applySubscription(update: SubscriptionUpdate): Promise<boo
     console.warn(
       `[payments:${update.provider}] matched no profile (${lookup.column}=${lookup.value})`
     );
+
+    // Paid, but no account exists yet — the buyer checked out first and will
+    // sign up in a moment. Park the grant instead of failing the webhook
+    // (providers retry a 5xx for days) or dropping their money on the floor.
+    // The webhook still returns 200 from here.
+    if (update.plan === 'pro') {
+      await recordPendingGrant(update);
+    }
+
     return false;
   }
 

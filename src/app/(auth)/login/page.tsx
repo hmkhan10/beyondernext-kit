@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { claimPendingGrantForSession } from '@/app/(dashboard)/actions';
 import { loginSchema } from '@/lib/validations';
 import { logEvent } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
@@ -65,6 +66,9 @@ function LoginForm() {
     }
 
     await logEvent('login');
+    // Safety net for a payment that arrived while nobody was signed in —
+    // one indexed lookup, and a no-op for everyone without a parked grant.
+    await claimPendingGrantForSession();
     // refresh() re-runs the Server Components so the new session cookie is
     // picked up immediately. Without it you get a stale shell for one render.
     router.push(next);
