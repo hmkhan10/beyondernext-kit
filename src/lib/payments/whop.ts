@@ -87,19 +87,17 @@ async function handleWebhook(rawBody: string, headers: Headers) {
   // would silently downgrade a paying customer mid-renewal. Ignoring them
   // keeps the last real state in place.
   //
-  // Refunds are the other half. This is a lifetime purchase: nothing expires
-  // on its own, so a refund is the only remaining way the money goes back —
-  // and the only remaining reason to drop the profile to free. `refund.*`
-  // maps to a status planFromStatus() doesn't recognise as paid, which is
-  // exactly what we want here.
+  // `refund.*` is deliberately absent for the same reason, in reverse: this
+  // is a lifetime purchase, so a refund event would map to a status nobody
+  // recognises as paid and hand back access to someone who may already have
+  // the repo cloned. Reversing a lifetime grant is a manual decision, so the
+  // endpoint acknowledges the event and changes nothing.
   const HANDLED = new Set([
     'membership.activated',
     'membership.deactivated',
     'payment.succeeded',
     'payment.failed',
     'payment.canceled',
-    'refund.created',
-    'refund.updated',
   ]);
 
   if (!HANDLED.has(type)) {

@@ -339,7 +339,8 @@ email address as a last resort.
 
 This is a lifetime purchase, so `billing_period_end` stays null and
 `hasProAccess()` treats `plan='pro'` as never expiring. Nothing rolls off on
-its own — a refund is the only thing that takes access back.
+its own, and no webhook event takes access back either: reversing a lifetime
+grant is a manual decision, so `refund.*` is acknowledged and ignored.
 
 A buyer can pay on the public checkout link without ever having created an
 account, so the webhook finds no `profiles` row. Failing that request would
@@ -357,8 +358,7 @@ Whop setup:
 
 - URL: `https://yourdomain.com/api/webhooks/whop`
 - events: `membership.activated`, `membership.deactivated`,
-  `payment.succeeded`, `payment.failed`, `payment.canceled`,
-  `refund.created`, `refund.updated`
+  `payment.succeeded`, `payment.failed`, `payment.canceled`
 - signing secret → `WHOP_WEBHOOK_SECRET` (the name `WHOP_WEBHOOK_KEY` is
   accepted too)
 
