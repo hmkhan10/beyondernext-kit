@@ -86,12 +86,20 @@ async function handleWebhook(rawBody: string, headers: Headers) {
   // "trial_ending_soon", which planFromStatus() reads as "not active" and
   // would silently downgrade a paying customer mid-renewal. Ignoring them
   // keeps the last real state in place.
+  //
+  // Refunds are the other half. This is a lifetime purchase: nothing expires
+  // on its own, so a refund is the only remaining way the money goes back —
+  // and the only remaining reason to drop the profile to free. `refund.*`
+  // maps to a status planFromStatus() doesn't recognise as paid, which is
+  // exactly what we want here.
   const HANDLED = new Set([
     'membership.activated',
     'membership.deactivated',
     'payment.succeeded',
     'payment.failed',
     'payment.canceled',
+    'refund.created',
+    'refund.updated',
   ]);
 
   if (!HANDLED.has(type)) {

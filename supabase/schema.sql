@@ -167,7 +167,7 @@ create table if not exists public.pending_grants (
   plan            text not null default 'pro' check (plan in ('free', 'pro')),
   status          text,
   price_id        text,
-  period_end      timestamptz,             -- keeps a monthly plan from reading as lifetime
+  period_end      timestamptz,             -- null on a lifetime plan; set for subscriptions
   customer_id     text,
   subscription_id text,
   created_at      timestamptz not null default now()
