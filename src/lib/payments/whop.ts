@@ -80,11 +80,22 @@ async function handleWebhook(rawBody: string, headers: Headers) {
   const type = eventType(body);
   if (!type) return { outcome: 'unauthorized', reason: 'no event type' } as const;
 
-  // Membership and payment events are the only ones that move someone
-  // between free and pro. Everything else (chat messages, referrals, ...)
-  // is noise on this endpoint.
-  if (!type.startsWith('membership.') && !type.startsWith('payment.')) {
-    console.log(`[whop] Unhandled event: ${type}`);
+  // Only these move someone between free and pro. Whop's informational
+  // siblings — membership.trial_ending_soon, membership.cancel_at_period_end_changed,
+  // payment.pending, payment.authorized — map to a status string like
+  // "trial_ending_soon", which planFromStatus() reads as "not active" and
+  // would silently downgrade a paying customer mid-renewal. Ignoring them
+  // keeps the last real state in place.
+  const HANDLED = new Set([
+    'membership.activated',
+    'membership.deactivated',
+    'payment.succeeded',
+    'payment.failed',
+    'payment.canceled',
+  ]);
+
+  if (!HANDLED.has(type)) {
+    console.log(`[whop] Ignored event: ${type}`);
     return { outcome: 'ok', event: type, applied: false } as const;
   }
 
