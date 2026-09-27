@@ -1,0 +1,117 @@
+-- ============================================================
+-- Beyondernext — base schema
+--
+-- Paste this whole file into Supabase Studio -> SQL Editor -> Run.
+-- Safe to re-run: everything is create-or-replace / drop-and-recreate.
+-- ============================================================
+
+-- ---------- profiles -------------------------------------------------
+-- One row per auth user. Holds the plan so that "is this person pro?" is a
+-- single indexed lookup instead of a round trip to Stripe on every request.
+-- ---------------------------------------------------------------
+
+create table if not exists public.profiles (
+  id                    uuid primary key references auth.users (id) on delete cascade,
+  email                 text,
+  plan                  text not null default 'free' check (plan in ('free', 'pro')),
+
+  -- Provider-agnostic billing columns. Every adapter under
+  -- src/lib/payments/ writes here; the entitlement check never has to know
+  -- which processor billed them. Add a provider and add it to this list.
+  billing_provider      text check (
+    billing_provider in (
+      'stripe', 'lemonsqueezy', 'whop', 'polar', 'dodopay', 'paypal', 'paddle'
+    )
+  ),
+  billing_customer_id   text,
+  billing_subscription_id text,
+  billing_price_id      text,
+  billing_status        text,
+  billing_period_end    timestamptz,
+
+  created_at            timestamptz not null default now(),
+  updated_at            timestamptz not null default now()
+);
+
+-- Webhooks look the row up by customer id. Email is the Lemon Squeezy fallback.
+create index if not exists profiles_billing_customer_id_idx
+  on public.profiles (billing_customer_id);
+create index if not exists profiles_email_idx
+  on public.profiles (email);
+
+-- ---------- updated_at ----------------------------------------------
+
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_set_updated_at on public.profiles;
+create trigger profiles_set_updated_at
+  before update on public.profiles
+  for each row execute function public.set_updated_at();
+
+-- ---------- auto-create a profile on sign-up ------------------------
+-- security definer: the trigger runs as the function owner, not as the
+-- newly-inserted anon user (who has no permissions yet).
+-- --------------------------------------------------------------
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email)
+  values (new.id, new.email)
+  on conflict (id) do update set email = excluded.email;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ---------- row level security --------------------------------------
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "profiles_select_own" on public.profiles;
+create policy "profiles_select_own"
+  on public.profiles for select
+  to authenticated
+  using (auth.uid() = id);
+
+drop policy if exists "profiles_update_own" on public.profiles;
+create policy "profiles_update_own"
+  on public.profiles for update
+  to authenticated
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- No INSERT/DELETE policy on purpose: the trigger creates rows, and nothing
+-- in a normal app lets a user invent a profile for someone else's id.
+
+-- ---------- column-level lockdown -----------------------------------
+-- RLS decides WHICH row you can touch. Column grants decide WHAT you can
+-- change in it. Without this, anyone could run
+--   update profiles set plan = 'pro' where id = auth.uid()
+-- against their own row (which the policy happily allows) and get a
+-- free upgrade. Revoke everything, then hand back only what users edit.
+-- --------------------------------------------------------------------
+
+revoke insert, update, delete on table public.profiles from anon, authenticated;
+grant select on table public.profiles to authenticated;
+grant update (email, updated_at) on table public.profiles to authenticated;
+
+-- The service role (used by webhooks) bypasses RLS and is not covered by
+-- these grants, so webhook writes keep working.
