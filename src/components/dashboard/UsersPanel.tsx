@@ -19,7 +19,7 @@ function StatusDot({ status }: { status: UserRow['status'] }) {
       <span
         className={cn(
           'h-1.5 w-1.5 rounded-full',
-          status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-600'
+          status === 'Active' ? 'bg-emerald-500' : 'bg-muted-foreground'
         )}
         aria-hidden
       />
@@ -242,7 +242,7 @@ export function UsersPanel() {
         </Dialog>
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white/70 p-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/50">
+      <div className="rounded-lg border border-border bg-card/70 p-4 backdrop-blur">
         <DataTable
           columns={columns}
           data={filtered}

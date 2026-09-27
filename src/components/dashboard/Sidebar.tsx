@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookOpen, CreditCard, LogOut, Menu, Rocket, Settings } from 'lucide-react';
+import { BookOpen, CreditCard, LogOut, Menu, Palette, Rocket, Settings } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -45,6 +45,7 @@ const DOCS_URL =
 // check. Add a route here and it appears in both — that's the whole trick.
 const NAV_ITEMS = [
   { href: '/', label: 'Onboarding', icon: Rocket },
+  { href: '/design', label: 'Design', icon: Palette },
   { href: '/settings', label: 'Settings', icon: Settings },
   { href: DOCS_URL, label: 'Documentation', icon: BookOpen, external: true },
 ] as const;
@@ -86,7 +87,7 @@ function NavLinks({
           'relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
           collapsed && 'justify-center px-2',
           isActive
-            ? 'bg-violet-500/10 text-violet-700 dark:bg-violet-500/15 dark:text-violet-200'
+            ? 'bg-brand-500/10 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200'
             : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
         );
 
@@ -94,7 +95,7 @@ function NavLinks({
           <>
             {isActive && !collapsed ? (
               <span
-                className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-violet-500"
+                className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-brand-500"
                 aria-hidden
               />
             ) : null}
@@ -143,11 +144,11 @@ function Brand({ collapsed }: { collapsed: boolean }) {
       className={cn('flex items-center gap-2.5', collapsed && 'justify-center')}
       aria-label="Beyondernext onboarding"
     >
-      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-violet-500 to-blue-500 text-white shadow-sm shadow-violet-500/30">
+      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-brand-500 to-brand-400 text-primary-foreground shadow-sm shadow-brand-500/30">
         <Rocket className="h-4 w-4" aria-hidden />
       </span>
       {!collapsed ? (
-        <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+        <span className="text-sm font-semibold tracking-tight text-foreground">
           Beyondernext
         </span>
       ) : null}
@@ -168,13 +169,13 @@ export function Sidebar({ collapsed = false, plan, email }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white/70 backdrop-blur transition-[width] duration-200 lg:flex dark:border-slate-800 dark:bg-slate-950/60',
+        'hidden w-64 shrink-0 flex-col border-r border-border bg-panel/70 backdrop-blur transition-[width] duration-200 lg:flex',
         collapsed && 'w-16'
       )}
     >
       <div
         className={cn(
-          'flex h-14 items-center border-b border-slate-200 px-4 dark:border-slate-800',
+          'flex h-14 items-center border-b border-border px-4',
           collapsed && 'justify-center px-2'
         )}
       >
@@ -191,7 +192,7 @@ export function Sidebar({ collapsed = false, plan, email }: SidebarProps) {
       </div>
 
       <div
-        className={cn('space-y-3 border-t border-slate-200 p-3 dark:border-slate-800', collapsed && 'px-2')}
+        className={cn('space-y-3 border-t border-border p-3', collapsed && 'px-2')}
       >
         {!collapsed ? (
           <>

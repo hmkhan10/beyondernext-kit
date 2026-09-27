@@ -30,11 +30,11 @@ export function StatCard({ label, value, hint, trend, icon: Icon, className }: S
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
         {Icon ? (
-          <Icon className="h-4 w-4 text-violet-500 dark:text-violet-400" aria-hidden />
+          <Icon className="h-4 w-4 text-brand-500 dark:text-brand-400" aria-hidden />
         ) : null}
       </div>
 
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+      <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
         {value}
       </p>
 

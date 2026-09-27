@@ -116,11 +116,15 @@ function buildMultiSeries(days: number): MultiSeriesPoint[] {
 /** 90 days of sessions / users / conversions for the analytics line chart. */
 export const multiSeries = buildMultiSeries(90);
 
+/**
+ * Traffic sources. No colour per row: the charts assign series colours from
+ * the `--chart-*` tokens by index, so the data stays free of presentation.
+ */
 export const trafficSources = [
-  { name: 'Direct', value: 41200, color: '#8b5cf6' },
-  { name: 'Organic', value: 33800, color: '#3b82f6' },
-  { name: 'Social', value: 16400, color: '#22d3ee' },
-  { name: 'Referral', value: 9300, color: '#34d399' },
+  { name: 'Direct', value: 41200 },
+  { name: 'Organic', value: 33800 },
+  { name: 'Social', value: 16400 },
+  { name: 'Referral', value: 9300 },
 ] as const;
 
 export const topPages = [

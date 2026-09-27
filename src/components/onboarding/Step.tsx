@@ -16,19 +16,19 @@ type StepProps = {
 export function Step({ number, title, description, children }: StepProps) {
   return (
     <FadeIn>
-      <section className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/50 backdrop-blur-xl">
-        <header className="flex items-start gap-4 border-b border-zinc-800 px-5 py-4">
+      <section className="overflow-hidden rounded-lg border border-border bg-card/70 backdrop-blur-xl">
+        <header className="flex items-start gap-4 border-b border-border px-5 py-4">
           <span
-            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 font-mono text-xs text-brand-hover"
+            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-background font-mono text-xs text-primary"
             aria-hidden
           >
             {number}
           </span>
           <div>
-            <h2 className="text-base font-semibold text-zinc-100">
+            <h2 className="text-base font-semibold text-foreground">
               Step {number}: {title}
             </h2>
-            <p className="mt-1 text-sm text-zinc-400">{description}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
           </div>
         </header>
 

@@ -44,11 +44,11 @@ function StatusBadge({ access, hasUsername }: { access: string; hasUsername: boo
   }
   if (hasUsername) {
     return (
-      <Badge className="border-zinc-700 bg-zinc-800 text-zinc-400 hover:bg-zinc-800">Pending</Badge>
+      <Badge className="border-border bg-accent text-muted-foreground hover:bg-accent">Pending</Badge>
     );
   }
   return (
-    <Badge className="border-zinc-700 bg-zinc-800 text-zinc-400 hover:bg-zinc-800">
+    <Badge className="border-border bg-accent text-muted-foreground hover:bg-accent">
       Not set
     </Badge>
   );
@@ -83,12 +83,12 @@ export function GithubAccessCard({ username, access }: GithubAccessCardProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 rounded-md border border-zinc-800 bg-zinc-950/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-md border border-border bg-background/60 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             GitHub username
           </p>
-          <p className="mt-1 truncate font-mono text-sm text-zinc-100" title={username ?? undefined}>
+          <p className="mt-1 truncate font-mono text-sm text-foreground" title={username ?? undefined}>
             {username ?? 'Not set — add it below to receive your invite.'}
           </p>
         </div>
@@ -112,14 +112,14 @@ export function GithubAccessCard({ username, access }: GithubAccessCardProps) {
       </div>
 
       {notice ? (
-        <p className="flex items-start gap-2 text-sm text-zinc-400">
+        <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden />
           {notice}
         </p>
       ) : null}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-zinc-800 bg-zinc-900">
+        <DialogContent className="border-border bg-card">
           <DialogHeader>
             <DialogTitle>Update GitHub username</DialogTitle>
             <DialogDescription>

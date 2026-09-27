@@ -31,7 +31,7 @@ type TopNavProps = {
  */
 export function TopNav({ email, plan, collapsed, onToggleCollapse }: TopNavProps) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-slate-200 bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-4 dark:border-slate-800">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-4">
       <MobileSidebar email={email} plan={plan} />
 
       <Button
@@ -67,7 +67,7 @@ export function TopNav({ email, plan, collapsed, onToggleCollapse }: TopNavProps
             <Button variant="ghost" size="icon" aria-label={`Notifications (${notifications.length} unread)`}>
               <span className="relative">
               <Bell />
-                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-violet-500 ring-2 ring-background" />
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-brand-500 ring-2 ring-background" />
               </span>
             </Button>
           </DropdownMenuTrigger>

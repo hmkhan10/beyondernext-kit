@@ -1,0 +1,23 @@
+# Beyondernext UI Rules for AI
+
+
+1. Component Selection
+   - Use `@/components/ui/*` (shadcn) for basic interactive primitives: Buttons, Inputs, Forms, Dialogs, Dropdowns, Tables.
+   - Use `@/components/design/*` (OpenDesign) for complex, pre-styled sections: Hero banners, Pricing tables, Feature grids, Dashboard layouts, Testimonials.
+
+
+2. Styling and UX Principles
+   - NEVER hardcode colors (e.g., `bg-[#121212]`). Always use Tailwind semantic classes (e.g., `bg-background`, `text-muted-foreground`).
+   - Rely strictly on the CSS variables defined in `globals.css`.
+   - Maintain clear visual hierarchy. Use `text-foreground` for primary data and `text-muted-foreground` for secondary metadata.
+   - Ensure all interactive elements have clear, accessible hover and focus states.
+
+
+3. Layout
+   - Use standard Tailwind flex/grid for layout. Do not invent custom wrapper components unless absolutely necessary.
+   - Apply consistent spacing using the Tailwind spacing scale (e.g., `gap-4`, `p-6`).
+
+
+4. Forms and Data Entry
+   - Always use `react-hook-form` with `zod` validation and shadcn `<Form>` components for user input.
+   - Provide clear, immediate feedback for validation errors.

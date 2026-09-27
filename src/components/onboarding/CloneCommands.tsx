@@ -59,18 +59,18 @@ export function CloneCommands() {
 
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950">
-        <div className="flex items-center gap-1.5 border-b border-zinc-800 px-4 py-3">
+      <div className="overflow-hidden rounded-lg border border-border bg-background">
+        <div className="flex items-center gap-1.5 border-b border-border px-4 py-3">
           <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" aria-hidden />
           <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" aria-hidden />
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" aria-hidden />
-          <span className="ml-3 truncate font-mono text-xs text-zinc-500">beyondernext — zsh</span>
+          <span className="ml-3 truncate font-mono text-xs text-muted-foreground">beyondernext — zsh</span>
 
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="ml-auto h-7 px-2 text-zinc-400 hover:text-zinc-100"
+            className="ml-auto h-7 px-2 text-muted-foreground hover:text-foreground"
             onClick={() => copy(COMMANDS.join('\n'))}
           >
             {copied === COMMANDS.join('\n') ? (
@@ -82,20 +82,20 @@ export function CloneCommands() {
           </Button>
         </div>
 
-        <ol className="divide-y divide-zinc-800/60">
+        <ol className="divide-y divide-border">
           {COMMANDS.map((command) => (
             <li key={command} className="group flex items-center gap-3 px-4 py-2.5">
-              <span className="select-none font-mono text-xs text-zinc-600" aria-hidden>
+              <span className="select-none font-mono text-xs text-muted-foreground" aria-hidden>
                 $
               </span>
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[13px] leading-6 text-zinc-100">
+              <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[13px] leading-6 text-foreground">
                 {command}
               </code>
               <button
                 type="button"
                 onClick={() => copy(command)}
                 aria-label={`Copy: ${command}`}
-                className="shrink-0 rounded p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="shrink-0 rounded p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {copied === command ? (
                   <Check className="h-4 w-4 text-emerald-500" aria-hidden />
@@ -108,8 +108,8 @@ export function CloneCommands() {
         </ol>
       </div>
 
-      <p className="text-sm text-zinc-500">
-        Run these in the directory where you want the project. <code className="rounded bg-zinc-800 px-1 py-0.5 text-xs text-zinc-300">npm run setup</code>{' '}
+      <p className="text-sm text-muted-foreground">
+        Run these in the directory where you want the project. <code className="rounded bg-accent px-1 py-0.5 text-xs text-foreground">npm run setup</code>{' '}
         copies the example environment file and installs both workspaces.
       </p>
 

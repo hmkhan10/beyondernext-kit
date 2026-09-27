@@ -41,7 +41,7 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Overview
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -128,7 +128,7 @@ export default async function DashboardPage() {
                         className={
                           user.status === 'Active'
                             ? 'h-1.5 w-1.5 rounded-full bg-emerald-500'
-                            : 'h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-slate-600'
+                            : 'h-1.5 w-1.5 rounded-full bg-muted-foreground'
                         }
                         aria-hidden
                       />

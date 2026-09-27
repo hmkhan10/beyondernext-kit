@@ -2,81 +2,149 @@
 @tailwind components;
 @tailwind utilities;
 
-/* shadcn/ui design tokens.
-   HSL channels only — the alpha layer comes from the /<number> suffix on the
-   utility classes (e.g. bg-primary/10). Put opacity in here and half your
-   components will be the wrong shade. */
+/* ─────────────────────────────────────────────────────────────────────────
+   Design tokens
+   Source of truth: OpenDesign design-systems/linear-app/tokens.css plus the
+   component contract in design-systems/linear-app/DESIGN.md. Every literal
+   colour in the app lives in this file — components read the shadcn
+   variables through Tailwind, never a hex value of their own.
+
+   Two rules that are easy to break and expensive to debug:
+
+   1. Values are HSL channels without a wrapper, because the tailwind config
+      wraps them as `hsl(var(--x))`. That wrapper is what lets Tailwind build
+      opacity modifiers (`bg-primary/10` → `hsl(var(--primary) / 0.1)`).
+   2. The border tokens carry their own `/ 0.08` alpha, which is how the
+      OpenDesign semi-transparent white borders survive the round trip. Do
+      not add an opacity modifier on top of `border-border` — `hsl(… / 0.08 /
+      0.5)` is not a valid colour. Use `--border-soft` instead.
+
+   Dark is the default: next-themes sets `defaultTheme="dark"` in
+   AppProviders, so `.dark` is the first paint for every route.
+   ───────────────────────────────────────────────────────────────────────── */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Brand ramp — the only chromatic colour in the system. Light stops are
+       derived from OpenDesign's accent (#5e6ad2, hover #828fff, active
+       #4752c4) so hover, active and text tints stay in one hue. */
+    --brand-200: 234 100% 90%;
+    --brand-300: 234 100% 82%;
+    --brand-400: 234 100% 75%;
+    --brand-500: 234 56% 60%;
+    --brand-600: 235 51% 52%;
+    --brand-700: 235 51% 42%;
+
+    /* Status. These equal the OpenDesign semantic colours: success #27a644,
+       warn #eab308, danger #dc2626. */
+    --success: 134 62% 40%;
+    --warn: 45 93% 47%;
+    --danger: 0 72% 51%;
+    --success-fg: 0 0% 100%;
+    --warn-fg: 0 0% 100%;
+    --danger-fg: 0 0% 100%;
+
+    /* Light theme: OpenDesign's documented light-mode neutrals. */
+    --background: 180 7% 97%;
+    --foreground: 210 11% 4%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 210 11% 4%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 210 11% 4%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 234 56% 60%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 210 9% 96%;
+    --secondary-foreground: 210 11% 4%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 210 9% 96%;
+    --muted-foreground: 218 5% 41%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 210 9% 94%;
+    --accent-foreground: 210 11% 4%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 218 21% 85%;
+    --input: 218 21% 85%;
+    --ring: 234 56% 60%;
 
     --radius: 0.5rem;
+
+    /* Surface ladder: page → panel → card → hover. Components pick the step
+       they need instead of inventing a grey. */
+    --panel: 180 7% 97%;
+    --surface: 0 0% 100%;
+    --surface-2: 210 9% 96%;
+
+    /* Chart series. Red and green stop being meaningful on a chart, so the
+       series live here as their own tokens. */
+    --chart-1: 234 56% 60%;
+    --chart-2: 235 51% 52%;
+    --chart-3: 218 5% 41%;
+    --chart-4: 219 6% 57%;
+    --chart-5: 160 84% 39%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Dark theme: OpenDesign linear-app, dark-mode-native. Near-black canvas
+       where hierarchy comes from luminance steps and semi-transparent white
+       borders, not from more colour. */
+    --background: 210 11% 4%;
+    --foreground: 180 7% 97%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 210 4% 10%;
+    --card-foreground: 180 7% 97%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 210 4% 10%;
+    --popover-foreground: 180 7% 97%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 234 56% 60%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 210 5% 8%;
+    --secondary-foreground: 218 21% 85%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 210 5% 8%;
+    --muted-foreground: 219 6% 57%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 240 5% 16%;
+    --accent-foreground: 180 7% 97%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --border: 0 0% 100% / 0.08;
+    --input: 0 0% 100% / 0.08;
+    --ring: 234 100% 75%;
+
+    --radius: 0.5rem;
+
+    --panel: 210 6% 6%;
+    --surface: 210 4% 10%;
+    --surface-2: 240 5% 16%;
+
+    --chart-1: 234 56% 60%;
+    --chart-2: 234 100% 75%;
+    --chart-3: 218 21% 85%;
+    --chart-4: 219 6% 57%;
+    --chart-5: 160 84% 39%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
   body {
     @apply bg-background text-foreground;
+    /* OpenDesign's Inter identity: cv01 swaps in the single-storey "a", ss03
+       picks the geometric alternates. Without these, Inter reads as the
+       default system face. */
+    font-feature-settings: 'cv01', 'ss03';
   }
 }
 
@@ -89,13 +157,38 @@
   }
 }
 
+/* ---- chart chrome ----------------------------------------------------
+   Series colours are set in TSX with `fill="currentColor"` plus a
+   `text-chart-N` class, because SVG presentation attributes cannot read a
+   CSS variable in Chromium. Chrome (grid, hover cursor) is styled here
+   instead: a CSS rule always beats a presentation attribute, so Recharts'
+   own defaults lose to these two selectors.
+
+   Keep the `.od-chart` scope — without it these rules would reach into
+   every chart on the site. */
+@layer components {
+  .od-chart .recharts-cartesian-grid line {
+    stroke: hsl(var(--border));
+  }
+
+  .od-chart .recharts-tooltip-cursor {
+    fill: hsl(var(--primary) / 0.08);
+    stroke: hsl(var(--primary) / 0.4);
+  }
+}
+
 /* ---- demo utilities --------------------------------------------------
-   Shared accents for the FastFly dashboard. Kept in one place so the
-   gradient headline, the highlighted card and the chart callouts use the
-   exact same two colours. */
+   Shared accents for the demo dashboard. Kept in one place so the gradient
+   headline, the highlighted card and the chart callouts use the same brand
+   ramp as every other accent in the app. */
 @layer utilities {
   .text-gradient {
-    background-image: linear-gradient(90deg, #8b5cf6 0%, #3b82f6 55%, #8b5cf6 100%);
+    background-image: linear-gradient(
+      90deg,
+      hsl(var(--brand-500)) 0%,
+      hsl(var(--brand-400)) 55%,
+      hsl(var(--brand-500)) 100%
+    );
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -103,11 +196,11 @@
     animation: gradient-x 6s linear infinite;
   }
 
-  /* Soft violet halo for cards and badges that should read as "active". */
+  /* Soft brand halo for cards and badges that should read as "active". */
   .glow-ring {
     box-shadow:
-      0 0 0 1px rgb(139 92 246 / 0.22),
-      0 12px 32px -16px rgb(139 92 246 / 0.45);
+      0 0 0 1px hsl(var(--brand-500) / 0.22),
+      0 12px 32px -16px hsl(var(--brand-500) / 0.45);
   }
 }
 

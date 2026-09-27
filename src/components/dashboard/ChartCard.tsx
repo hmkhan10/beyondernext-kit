@@ -20,9 +20,9 @@ type ChartCardProps = {
 export function ChartCard({ title, description, action, children, className }: ChartCardProps) {
   return (
     <section className={cn(PANEL_CLASSES, 'flex flex-col overflow-hidden', className)}>
-      <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+      <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</h2>
+          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
           {description ? (
             <p className="mt-1 text-xs text-muted-foreground">{description}</p>
           ) : null}

@@ -81,28 +81,28 @@ export function EnvSetup() {
 
   return (
     <div className="space-y-4">
-      <Accordion type="single" collapsible defaultValue="copy" className="rounded-md border border-zinc-800 px-4">
-        <AccordionItem value="copy" className="border-b-zinc-800 last:border-b-0">
-          <AccordionTrigger className="py-4 text-zinc-100 hover:text-zinc-100">
-            Copy <code className="mx-1 rounded bg-zinc-800 px-1 py-0.5 text-xs">.env.example</code> to{' '}
-            <code className="mx-1 rounded bg-zinc-800 px-1 py-0.5 text-xs">.env.local</code>
+      <Accordion type="single" collapsible defaultValue="copy" className="rounded-md border border-border px-4">
+        <AccordionItem value="copy" className="border-b-border last:border-b-0">
+          <AccordionTrigger className="py-4 text-foreground hover:text-foreground">
+            Copy <code className="mx-1 rounded bg-accent px-1 py-0.5 text-xs">.env.example</code> to{' '}
+            <code className="mx-1 rounded bg-accent px-1 py-0.5 text-xs">.env.local</code>
           </AccordionTrigger>
-          <AccordionContent className="space-y-3 text-zinc-400">
+          <AccordionContent className="space-y-3 text-muted-foreground">
             <p>
-              All configuration lives in <code className="rounded bg-zinc-800 px-1 py-0.5 text-xs text-zinc-300">apps/kit/.env.local</code>.
+              All configuration lives in <code className="rounded bg-accent px-1 py-0.5 text-xs text-foreground">apps/kit/.env.local</code>.
               Git ignores it, so your keys never leave your machine.
             </p>
 
-            <div className="flex items-center gap-3 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2">
-              <span className="select-none font-mono text-xs text-zinc-600" aria-hidden>
+            <div className="flex items-center gap-3 rounded-md border border-border bg-background px-3 py-2">
+              <span className="select-none font-mono text-xs text-muted-foreground" aria-hidden>
                 $
               </span>
-              <code className="flex-1 font-mono text-[13px] text-zinc-100">{COPY_COMMAND}</code>
+              <code className="flex-1 font-mono text-[13px] text-foreground">{COPY_COMMAND}</code>
               <button
                 type="button"
                 onClick={copyCommand}
                 aria-label="Copy command"
-                className="rounded p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {copied ? (
                   <Check className="h-4 w-4 text-emerald-500" aria-hidden />
@@ -112,27 +112,27 @@ export function EnvSetup() {
               </button>
             </div>
 
-            <p className="text-zinc-500">
-              <code className="rounded bg-zinc-800 px-1 py-0.5 text-xs text-zinc-300">npm run setup</code>{' '}
+            <p className="text-muted-foreground">
+              <code className="rounded bg-accent px-1 py-0.5 text-xs text-foreground">npm run setup</code>{' '}
               in Step 2 already does this for you — run it by hand only if you skipped that step.
             </p>
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="keys" className="border-b-zinc-800 last:border-b-0">
-          <AccordionTrigger className="py-4 text-zinc-100 hover:text-zinc-100">
+        <AccordionItem value="keys" className="border-b-border last:border-b-0">
+          <AccordionTrigger className="py-4 text-foreground hover:text-foreground">
             Where to find each key
           </AccordionTrigger>
-          <AccordionContent className="space-y-5 text-zinc-400">
+          <AccordionContent className="space-y-5 text-muted-foreground">
             {KEY_SOURCES.map((group) => (
               <div key={group.group}>
-                <p className="text-sm font-medium text-zinc-100">{group.group}</p>
+                <p className="text-sm font-medium text-foreground">{group.group}</p>
                 <ul className="mt-2 space-y-2">
                   {group.items.map((item) => (
                     <li key={item.key} className="flex gap-2.5 text-sm leading-relaxed">
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-zinc-600" aria-hidden />
+                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-foreground" aria-hidden />
                       <span>
-                        <code className="rounded bg-zinc-800 px-1 py-0.5 text-xs text-zinc-300">
+                        <code className="rounded bg-accent px-1 py-0.5 text-xs text-foreground">
                           {item.key}
                         </code>{' '}
                         — {item.where}
@@ -143,9 +143,9 @@ export function EnvSetup() {
               </div>
             ))}
 
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted-foreground">
               The full list, including Whop, Polar, Paddle and PayPal, is in{' '}
-              <code className="rounded bg-zinc-800 px-1 py-0.5 text-xs text-zinc-300">
+              <code className="rounded bg-accent px-1 py-0.5 text-xs text-foreground">
                 apps/kit/README.md
               </code>
               .
@@ -154,9 +154,9 @@ export function EnvSetup() {
         </AccordionItem>
       </Accordion>
 
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-muted-foreground">
         Supabase is the only hard requirement. The app boots without payment keys — checkout
-        simply stays disabled until you add one — and without <code className="rounded bg-zinc-800 px-1 py-0.5 text-xs text-zinc-300">GITHUB_TOKEN</code> the
+        simply stays disabled until you add one — and without <code className="rounded bg-accent px-1 py-0.5 text-xs text-foreground">GITHUB_TOKEN</code> the
         invite badge just stays on Pending.
       </p>
     </div>

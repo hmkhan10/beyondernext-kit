@@ -385,10 +385,10 @@ export function SettingsTabs({ email, plan, userId, provider, billingStatus }: S
             {keys.map((key) => (
               <div
                 key={key.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white/60 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-950/40"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface/60 px-3 py-2.5"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <KeyRound className="h-4 w-4 shrink-0 text-violet-500 dark:text-violet-400" aria-hidden />
+                  <KeyRound className="h-4 w-4 shrink-0 text-brand-500 dark:text-brand-400" aria-hidden />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{key.label}</p>
                     <p className="truncate font-mono text-xs text-muted-foreground">
@@ -427,7 +427,7 @@ export function SettingsTabs({ email, plan, userId, provider, billingStatus }: S
             ))}
 
             {keys.length === 0 ? (
-              <p className="rounded-md border border-dashed border-slate-300 px-3 py-6 text-center text-sm text-muted-foreground dark:border-slate-700">
+              <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
                 No keys. Generate one to start sending events.
               </p>
             ) : null}
@@ -455,10 +455,10 @@ function Section({
   return (
     <section
       className={cn(
-        'rounded-lg border border-slate-200 bg-white/70 p-5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/50'
+        'rounded-lg border border-border bg-card/70 p-5 backdrop-blur'
       )}
     >
-      <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</h2>
+      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
       {description ? <p className="mt-1 text-xs text-muted-foreground">{description}</p> : null}
       <div className="mt-4">{children}</div>
     </section>

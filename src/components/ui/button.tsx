@@ -16,15 +16,15 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
-        // Demo variants. They hardcode the violet/blue accent instead of the
-        // neutral tokens on purpose — these are the FastFly call-to-action
-        // styles and they read the same on every page of the dashboard.
+        // Demo variants. They reach for the brand ramp instead of the neutral
+        // tokens on purpose — these are the call-to-action styles, and the
+        // accent is reserved for exactly this.
         gradient:
-          'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-md shadow-violet-600/20 hover:shadow-lg hover:shadow-violet-600/40 hover:brightness-110 active:scale-[0.98]',
+          'bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-brand-600 active:scale-[0.98]',
         'outline-glow':
-          'border border-violet-500/50 bg-violet-500/5 text-violet-700 hover:border-violet-500 hover:bg-violet-500/10 hover:shadow-lg hover:shadow-violet-500/20 dark:text-violet-300 dark:hover:text-violet-200',
+          'border border-brand-500/50 bg-brand-500/5 text-brand-600 hover:border-brand-500 hover:bg-brand-500/10 hover:shadow-lg hover:shadow-brand-500/20 dark:text-brand-300 dark:hover:text-brand-200',
         'ghost-glow':
-          'border border-slate-200 bg-white/60 text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800/70',
+          'border border-border bg-background/60 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
       },
       size: {
         default: 'h-10 px-4 py-2',
