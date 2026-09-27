@@ -5,7 +5,6 @@ import { NextResponse, type NextRequest } from 'next/server';
 // Add to this list as you add pages — do not scatter `if (!user)` checks
 // across layouts and hope you caught them all.
 const PROTECTED_PREFIXES = ['/dashboard', '/settings', '/billing'];
-
 export async function middleware(request: NextRequest) {
   // `response` is reassigned inside the cookie adapter below, because
   // NextResponse.next() returns a fresh object each time we need to attach
@@ -64,23 +63,28 @@ export async function middleware(request: NextRequest) {
   }
 
   const { pathname } = request.nextUrl;
-  const isProtected = PROTECTED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
+  // `/` is the onboarding hub and is protected too. It cannot live in
+  // PROTECTED_PREFIXES — `startsWith('/')` is every route in the app.
+  const isProtected =
+    pathname === '/' ||
+    PROTECTED_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
 
   if (!isAuthenticated && isProtected) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     // Carry the destination so login can send them back where they were
-    // headed instead of dumping everyone on /dashboard.
+    // headed instead of dumping everyone on the onboarding hub.
     url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
 
-  // Signed-in users have no business staring at the login form.
+  // Signed-in users have no business staring at the login form. They land on
+  // the onboarding hub, which is the one page that answers "what now?".
   if (isAuthenticated && (pathname === '/login' || pathname === '/signup')) {
     const url = request.nextUrl.clone();
-    url.pathname = '/dashboard';
+    url.pathname = '/';
     url.search = '';
     return NextResponse.redirect(url);
   }

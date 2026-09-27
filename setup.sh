@@ -28,7 +28,16 @@ else
 fi
 
 # --- deps --------------------------------------------------------------
-npm install
+# The kit normally ships inside the monorepo. Install from the workspace
+# root when there is one, so a nested apps/kit/node_modules never appears
+# and the site workspace is installed alongside it. A copy of apps/kit on
+# its own falls back to a plain install in the current directory.
+if [ -f ../package.json ] && grep -q '"workspaces"' ../package.json; then
+  echo "Installing workspaces from $(cd .. && pwd) …"
+  (cd .. && npm install)
+else
+  npm install
+fi
 
 echo ""
 echo "Done. Next steps:"

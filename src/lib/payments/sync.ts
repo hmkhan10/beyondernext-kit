@@ -1,5 +1,6 @@
 import 'server-only';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { grantRepoAccessForUser } from '@/lib/github-access';
 import type { PaymentProvider, SubscriptionUpdate } from './types';
 
 /**
@@ -79,6 +80,21 @@ export async function applySubscription(update: SubscriptionUpdate): Promise<boo
       `[payments:${update.provider}] matched no profile (${lookup.column}=${lookup.value})`
     );
     return false;
+  }
+
+  // Payment landed: this is the moment to hand over the repository. It reads
+  // the GitHub username off the row we just matched, so the invite and the
+  // receipt always refer to the same person.
+  //
+  // Never let a GitHub failure turn a paid event into a webhook 5xx — the
+  // provider would retry the payment for days. The buyer's own Save button
+  // in onboarding is the second attempt.
+  if (update.plan === 'pro') {
+    try {
+      await grantRepoAccessForUser(data[0].id);
+    } catch (err) {
+      console.error('[github] Post-payment grant failed:', err);
+    }
   }
 
   return true;

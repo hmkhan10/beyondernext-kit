@@ -29,6 +29,16 @@ create table if not exists public.profiles (
   billing_status        text,
   billing_period_end    timestamptz,
 
+  -- GitHub access. The username comes from the required custom field on the
+  -- checkout form; the webhook (or the Edit box on the onboarding page)
+  -- writes it here, then the server asks GitHub for a collaborator invite.
+  -- 'granted' is the only value that means the invite actually landed —
+  -- never infer it from the username being non-null.
+  github_username       text,
+  github_access         text not null default 'none'
+                          check (github_access in ('none', 'pending', 'granted', 'failed')),
+  github_access_at      timestamptz,
+
   created_at            timestamptz not null default now(),
   updated_at            timestamptz not null default now()
 );
@@ -111,7 +121,28 @@ create policy "profiles_update_own"
 
 revoke insert, update, delete on table public.profiles from anon, authenticated;
 grant select on table public.profiles to authenticated;
-grant update (email, updated_at) on table public.profiles to authenticated;
+grant update (email, github_username, updated_at) on table public.profiles to authenticated;
+
+-- github_username is in that list on purpose: the onboarding page lets people
+-- fix a typo from checkout. github_access is NOT, and must never be — it is
+-- the server's record of whether GitHub actually issued the invite, so it is
+-- written only by the service role.
 
 -- The service role (used by webhooks) bypasses RLS and is not covered by
 -- these grants, so webhook writes keep working.
+
+-- ---------- migration: GitHub access --------------------------------
+-- `create table if not exists` above does nothing on a database that
+-- already has `profiles`, so an existing install needs these explicitly.
+-- Safe to re-run.
+-- --------------------------------------------------------------------
+
+alter table public.profiles add column if not exists github_username  text;
+alter table public.profiles add column if not exists github_access    text not null default 'none';
+alter table public.profiles add column if not exists github_access_at timestamptz;
+
+alter table public.profiles
+  drop constraint if exists profiles_github_access_check;
+alter table public.profiles
+  add constraint profiles_github_access_check
+  check (github_access in ('none', 'pending', 'granted', 'failed'));

@@ -20,13 +20,13 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 
 // Reads ?next=... (set by middleware) so a blocked user lands back where
-// they were going instead of always on /dashboard.
+// they were going instead of always on the onboarding hub.
 function useSafeNext() {
   const params = useSearchParams();
-  const next = params.get('next') ?? '/dashboard';
+  const next = params.get('next') ?? '/';
   // Same open-redirect guard as the callback route. Never redirect to a
   // path you didn't validate.
-  return next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+  return next.startsWith('/') && !next.startsWith('//') ? next : '/';
 }
 
 function LoginForm() {

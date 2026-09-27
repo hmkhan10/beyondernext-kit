@@ -7,6 +7,12 @@ session-refresh logic.
 Everything below assumes you just cloned the repo and have never run this
 before.
 
+**During checkout, you will be prompted to enter your GitHub username. This is
+required to automatically grant you access to the private repository.**
+
+Once you are in, the onboarding hub at `/` shows your username, the clone
+commands and the environment steps; `/settings` lets you change any of it later.
+
 ---
 
 ## What's wired
@@ -28,14 +34,17 @@ charge money. Firebase only if you want analytics.
 
 ## Quick start
 
+The four commands the onboarding hub gives you after checkout:
+
 ```bash
 git clone https://github.com/hmkhan10/beyondernext.git
-cd beyondernext/apps/kit
-
-./setup.sh      # copies .env.example -> .env.local, runs npm install
+cd beyondernext
+npm install
+npm run setup   # copies .env.example -> .env.local, installs the workspaces
 ```
 
-Edit `.env.local` — the Supabase block is the only hard requirement — then:
+Edit `apps/kit/.env.local` — the Supabase block is the only hard requirement —
+then:
 
 ```bash
 npm run dev
@@ -43,8 +52,8 @@ npm run dev
 
 Open http://localhost:3000.
 
-Doing it by hand is the same thing: `cp .env.example .env.local`,
-`npm install`, `npm run dev`.
+`npm run setup` runs `apps/kit/setup.sh`. Doing it by hand is the same thing:
+`cp apps/kit/.env.example apps/kit/.env.local`, `npm install`, `npm run dev`.
 
 `npm run build` works before you configure anything. You'll see a
 `[supabase] ... not set` line in the output and auth won't function, but it
@@ -60,7 +69,9 @@ apps/kit/src/
 │   ├── (auth)/                 login · signup · forgot-password · reset-password
 │   ├── (auth)/auth/callback/   OAuth / magic-link code exchange
 │   ├── (dashboard)/            protected routes, server-checked
-│   │   ├── dashboard/          overview · users · analytics · billing · settings
+│   │   ├── page.tsx            onboarding hub — invite check, clone, env setup
+│   │   ├── settings/           GitHub username, password, billing
+│   │   ├── dashboard/          demo overview · users · analytics · billing · settings
 │   │   └── layout.tsx          the gate + DashboardShell
 │   ├── api/
 │   │   ├── webhooks/[provider]/  one endpoint, all seven providers
@@ -125,6 +136,9 @@ Copy `.env.example` to `.env.local`. Nothing else is read.
 | `NEXT_PUBLIC_SUPABASE_URL`            | Supabase → Settings → API → Project URL                                    | yes      |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`       | Same page → `anon` `public`                                                 | yes      |
 | `SUPABASE_SERVICE_ROLE_KEY`           | Same page → `service_role` (secret, server only)                           | yes      |
+| `GITHUB_TOKEN`                        | GitHub → Settings → Developer settings → Personal access tokens (`repo`)   | for repo |
+| `GITHUB_REPOSITORY`                   | `owner/name` of the repository buyers are invited to                       | for repo |
+| `NEXT_PUBLIC_REPO_URL`                | clone URL shown in onboarding, without the `.git` suffix                   | no       |
 | `PAYMENT_PROVIDER`                     | which block of payment vars below to use (`stripe` by default if it's set) | no       |
 | Payment vars                           | `.env.example` has a block per provider — fill in **one** block            | for sales |
 | `NEXT_PUBLIC_FIREBASE_*`              | Firebase console → Project settings → Your apps → SDK setup                | no        |
@@ -133,6 +147,28 @@ Copy `.env.example` to `.env.local`. Nothing else is read.
 
 `.env.local` is gitignored. Vercel does **not** read it — copy the values into
 the project's Environment Variables by hand when you deploy.
+
+---
+
+## Repository access
+
+Buyers get read-only access to `GITHUB_REPOSITORY` — they can clone it, they
+cannot push to it.
+
+The invite is a `PUT /repos/{owner}/{repo}/collaborators/{username}` with
+`permission: 'pull'`, sent from two places:
+
+1. **The payment webhook.** When an event flips a profile to `pro`,
+   `applySubscription()` calls `grantRepoAccessForUser()`, which reads the
+   `github_username` already on the row and sends the invite. If the row has
+   no username yet, it logs and waits — nothing fails.
+2. **Step 1 of the onboarding hub** (and the same form in `/settings`).
+   Entering or correcting a username sends the invite immediately and updates
+   the badge: `Access granted`, `Pending` or `Invite failed`.
+
+A missing `GITHUB_TOKEN` is not fatal: the badge stays on `Pending` and says
+so. The `pull` permission is the whole security model here, so don't change it
+unless you want buyers writing to your repository.
 
 ---
 

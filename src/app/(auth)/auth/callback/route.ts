@@ -14,13 +14,12 @@ import { createClient } from '@/lib/supabase/server';
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
-  const rawNext = url.searchParams.get('next') ?? '/dashboard';
+  const rawNext = url.searchParams.get('next') ?? '/';
 
   // `next` comes straight from the query string. If we don't police it,
   // ?next=//evil.com bounces users off-site with a valid session cookie in
   // their jar. Only accept same-origin paths.
-  const next =
-    rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard';
+  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
 
   if (code) {
     const supabase = await createClient();

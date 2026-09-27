@@ -50,11 +50,11 @@ export default function SignupPage() {
     });
 
     // Email confirmation is on by default in Supabase. When it's enabled
-    // there's no session yet, so redirecting to /dashboard would bounce
-    // straight back to /login and look broken.
+    // there's no session yet, so redirecting to the onboarding hub would
+    // bounce straight back to /login and look broken.
     if (data.session) {
       await logEvent('signup');
-      router.push('/dashboard');
+      router.push('/');
       router.refresh();
       setLoading(false);
       return;

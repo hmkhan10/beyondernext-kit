@@ -69,13 +69,17 @@ export async function startCheckout(): Promise<void> {
  * Only Stripe has an API-backed portal worth the name. Lemon Squeezy buyers
  * manage subscriptions on the store's own hosted page; the rest either give
  * their customers a dashboard or handle cancellations themselves.
+ *
+ * `returnPath` is chosen by which wrapper the form calls — /dashboard/billing
+ * from the billing page, /settings from settings — so every exit lands where
+ * the form was submitted from.
  */
-export async function openBillingPortal(): Promise<void> {
+async function openPortalAt(returnPath: string): Promise<void> {
   const profile = await getProfile();
   if (!profile) redirect('/login');
 
   if (!process.env.STRIPE_SECRET_KEY || !profile.billing_customer_id) {
-    redirect('/dashboard/billing?error=no-portal');
+    redirect(`${returnPath}?error=no-portal`);
   }
 
   let portalUrl: string | null = null;
@@ -83,13 +87,21 @@ export async function openBillingPortal(): Promise<void> {
     const origin = await getOrigin();
     const session = await getStripe().billingPortal.sessions.create({
       customer: profile.billing_customer_id!,
-      return_url: `${origin}/dashboard/billing`,
+      return_url: `${origin}${returnPath}`,
     });
     portalUrl = session.url;
   } catch (err) {
     console.error('[billing] Portal session failed:', err);
-    redirect('/dashboard/billing?error=portal');
+    redirect(`${returnPath}?error=portal`);
   }
 
-  redirect(portalUrl ?? '/dashboard/billing?error=portal');
+  redirect(portalUrl ?? `${returnPath}?error=portal`);
+}
+
+export async function openBillingPortal(): Promise<void> {
+  await openPortalAt('/dashboard/billing');
+}
+
+export async function openCustomerPortal(): Promise<void> {
+  await openPortalAt('/settings');
 }

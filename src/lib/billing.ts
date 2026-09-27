@@ -16,6 +16,14 @@ export type Profile = {
   billing_price_id: string | null;
   billing_status: string | null;
   billing_period_end: string | null;
+  /** From the required GitHub field on the checkout form. Null until it arrives. */
+  github_username: string | null;
+  /**
+   * Whether the collaborator invite actually landed. 'granted' is the only
+   * value the onboarding page shows as success — see src/lib/github.ts.
+   */
+  github_access: 'none' | 'pending' | 'granted' | 'failed';
+  github_access_at: string | null;
 };
 
 /**
@@ -54,7 +62,7 @@ export async function getProfile(): Promise<Profile | null> {
   const { data } = await supabase
     .from('profiles')
     .select(
-      'id, email, plan, billing_provider, billing_customer_id, billing_subscription_id, billing_price_id, billing_status, billing_period_end'
+      'id, email, plan, billing_provider, billing_customer_id, billing_subscription_id, billing_price_id, billing_status, billing_period_end, github_username, github_access, github_access_at'
     )
     .eq('id', user.id)
     .maybeSingle();
