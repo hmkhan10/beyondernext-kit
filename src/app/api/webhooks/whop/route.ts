@@ -28,52 +28,57 @@ function extractEmail(payload: Record<string, unknown>): string | null {
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.WHOP_WEBHOOK_SECRET ?? process.env.WHOP_WEBHOOK_KEY;
-  if (!secret) {
-    console.error('[webhook:whop] Secret not configured');
-    return NextResponse.json({ received: true });
-  }
-
-  const rawBody = await request.text();
-  const signature = request.headers.get('webhook-signature');
-
-  if (!signature || !verifySignature(rawBody, signature, secret)) {
-    console.warn('[webhook:whop] Invalid signature');
-    return NextResponse.json({ received: true });
-  }
-
-  let payload: Record<string, unknown>;
   try {
-    payload = JSON.parse(rawBody) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ received: true });
-  }
-
-  const email = extractEmail(payload);
-  if (!email) {
-    return NextResponse.json({ received: true });
-  }
-
-  try {
-    const supabase = createServiceClient();
-
-    const row: UpsertRow = {
-      email,
-      plan: 'pro',
-      auth_status: 'paid_pending',
-      updated_at: new Date().toISOString(),
-    };
-
-    const { error } = await supabase
-      .from('profiles')
-      .upsert(row as never, { onConflict: 'email' });
-
-    if (error) {
-      console.error(`[webhook:whop] Failed to upsert profile: ${error.message}`);
+    const secret = process.env.WHOP_WEBHOOK_SECRET ?? process.env.WHOP_WEBHOOK_KEY;
+    if (!secret) {
+      console.error('[webhook:whop] Secret not configured');
+      return NextResponse.json({ error: 'Webhook not configured' }, { status: 500 });
     }
-  } catch (err) {
-    console.error('[webhook:whop] Processing error:', err);
-  }
 
-  return NextResponse.json({ received: true });
+    const rawBody = await request.text();
+    const signature = request.headers.get('webhook-signature');
+
+    if (!signature || !verifySignature(rawBody, signature, secret)) {
+      console.warn('[webhook:whop] Invalid signature');
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+    }
+
+    let payload: Record<string, unknown>;
+    try {
+      payload = JSON.parse(rawBody) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+    }
+
+    const email = extractEmail(payload);
+    if (!email) {
+      return NextResponse.json({ error: 'No email found in payload' }, { status: 400 });
+    }
+
+    try {
+      const supabase = createServiceClient();
+
+      const row: UpsertRow = {
+        email,
+        plan: 'pro',
+        auth_status: 'paid_pending',
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error } = await supabase
+        .from('profiles')
+        .upsert(row as never, { onConflict: 'email' });
+
+      if (error) {
+        console.error(`[webhook:whop] DB upsert failed: ${error.message}`);
+      }
+    } catch (err) {
+      console.error('[webhook:whop] DB processing error:', err);
+    }
+
+    return NextResponse.json({ received: true });
+  } catch (err) {
+    console.error('[webhook:whop] Unhandled error:', err);
+    return NextResponse.json({ received: true });
+  }
 }

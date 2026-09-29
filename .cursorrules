@@ -41,3 +41,20 @@ This is a full-stack Next.js App Router boilerplate.
 - Always verify webhook signatures before processing.
 - Always return 200 OK from webhook handlers, even on error.
 - Use the admin client for database writes in API routes.
+- Apply rate limiting to public-facing routes (claim, invite). Return 429 when exceeded.
+
+## Performance
+- Use `next/image` for all images. Set `priority={true}` on the LCP image.
+- Use `next/font/google` with `display: swap` for fonts.
+- Use `next/dynamic` with `{ ssr: false }` for heavy client components (charts, dashboards).
+- Add `contain: layout style paint` to isolated components (stat cards, panels).
+- Use SWR with `revalidateOnFocus: false` and `dedupingInterval: 5000` for client data fetching.
+- Use `export const revalidate = 3600` on API routes that serve semi-static data.
+
+## Responsive Design
+- All grids: `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`.
+- All padding: `p-4 sm:p-6 md:p-8`.
+- All interactive elements: `min-h-[44px]` for touch targets.
+- Hide non-essential elements on mobile: `hidden md:block`.
+- Buttons: `transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]`.
+- Cards: `transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`.
