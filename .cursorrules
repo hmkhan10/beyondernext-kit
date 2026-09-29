@@ -1,5 +1,7 @@
 # FastFly AI Rules
 
+This is a full-stack Next.js App Router boilerplate.
+
 ## Component Selection
 - Use `@/components/ui/*` for primitives: Button, Input, Dialog, Dropdown, Table, Form.
 - Use `@/components/design/*` for complex sections: Hero, Pricing, Feature grids, Dashboard layouts.
@@ -10,16 +12,22 @@
 
 ## Database
 - Always use the generated types from `@/lib/supabase/types` for database queries.
-- Use the service-role client (`@/lib/supabase/service-role`) for all writes in API routes.
+- Use the admin client (`@/lib/supabase/admin`) for all writes in API routes.
 - Use the server client (`@/lib/supabase/server`) for reads in Server Components.
 
 ## Styling
-- Never hardcode colors. Use semantic Tailwind classes: `bg-background`, `text-foreground`, `text-muted-foreground`.
+- Never hardcode colors. Use semantic Tailwind classes: `bg-background`, `text-foreground`, `border-border`.
 - Rely on CSS variables defined in `globals.css`.
 
 ## Metadata
 - Always use the `generateSeoMetadata()` helper from `@/lib/seo` for new pages.
 - Never construct `Metadata` objects manually.
+
+## Writing Rules
+- NEVER use em dashes. Use commas, colons, or periods instead.
+- NEVER use these words: seamless, unleash, elevate, game-changer, robust, cutting-edge, delve, navigate, landscape, foster, empower, next-level.
+- NEVER use placeholder text like "Lorem ipsum" or "Your text here". Use realistic, professional SaaS copy.
+- Always use semantic HTML: `<main>`, `<section>`, `<article>`, and proper heading hierarchies.
 
 ## Forms
 - Always use `react-hook-form` with `zod` validation and shadcn `<Form>` components.
@@ -32,4 +40,4 @@
 ## API Routes
 - Always verify webhook signatures before processing.
 - Always return 200 OK from webhook handlers, even on error.
-- Use the service-role client for database writes in API routes.
+- Use the admin client for database writes in API routes.

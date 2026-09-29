@@ -16,17 +16,15 @@ export interface Database {
           full_name: string | null;
           avatar_url: string | null;
           plan: string;
-          auth_status: string;
           created_at: string;
           updated_at: string;
         };
         Insert: {
-          id: string;
+          id?: string;
           email?: string | null;
           full_name?: string | null;
           avatar_url?: string | null;
           plan?: string;
-          auth_status?: string;
           created_at?: string;
           updated_at?: string;
         };
@@ -36,7 +34,6 @@ export interface Database {
           full_name?: string | null;
           avatar_url?: string | null;
           plan?: string;
-          auth_status?: string;
           created_at?: string;
           updated_at?: string;
         };
