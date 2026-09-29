@@ -1,0 +1,151 @@
+# .inloop
+
+Central context file for every AI agent working on this repository.
+Read this file and `.cursorrules` before starting any task. All coding, design, and planning decisions must follow this file.
+
+## 1. Site Context & Description
+
+This repository is a production-ready Next.js SaaS starter. It is the foundation for a standard web application with accounts, subscriptions, and a dashboard.
+
+- Target audience: developers shipping a SaaS product who need auth, billing, and a dashboard without building them from scratch.
+- Core value proposition: configure environment variables, run the schema, deploy. Auth, payments, database, dashboard, and SEO are already wired.
+- This is a generic product. Do not add logic that sells this repository, delivers licenses, or invites users to private code hosting. That is not part of this app.
+
+Standard user flow:
+1. User signs up at `/signup` or signs in at `/login`.
+2. User opens `/dashboard`, which is gated by middleware and the dashboard layout.
+3. A verified payment webhook sets `profiles.plan` to `pro`, which unlocks paid features.
+
+## 2. Tech Stack & Architecture
+
+| Layer | Choice | Version |
+| --- | --- | --- |
+| Framework | Next.js App Router | ^15.1.6 (installed 15.5.x) |
+| UI runtime | React | ^19.0.0 |
+| Language | TypeScript (strict) | ^5.7.2 |
+| Styling | Tailwind CSS | ^3.4.17 |
+| Auth primary | Supabase Auth via `@supabase/ssr` | ^0.6.1 |
+| Database | Supabase Postgres via `@supabase/supabase-js` | ^2.47.1 |
+| Auth optional | Clerk (`AUTH_PROVIDER=clerk`) | ^5.7.5 |
+| Payments | Signed webhooks (Stripe style, Whop) | crypto HMAC (no SDK) |
+| Forms | react-hook-form + zod + shadcn Form | ^7.89.0 / ^3.24.1 |
+| Icons | lucide-react | ^0.469.0 |
+| Motion | framer-motion | ^11.15.0 |
+| Charts | recharts | ^3.10.1 |
+| Data fetching | SWR | ^2.5.1 |
+| Toasts | sonner | ^2.0.8 |
+
+Folder structure:
+
+```
+src/
+  app/
+    (auth)/
+      login/          email and password sign in, magic link, OAuth
+      signup/         account creation
+    (dashboard)/      gated dashboard and settings routes
+    api/
+      dashboard/stats/   dashboard summary endpoint
+      webhooks/payment/  generic payment webhook
+      webhooks/whop/     Whop membership webhook
+    faq/              FAQ page with FAQPage JSON-LD
+    page.tsx          landing page
+    layout.tsx        metadata + JSON-LD + providers
+    robots.ts         sitemap.ts
+  components/
+    auth/             OAuth buttons
+    dashboard/        stats panel
+    settings/         profile form
+    ui/               shadcn primitives: Button, Input, Dialog, Table, Form
+    design/           sections: DashboardShell, PricingCard, EmptyState, hero
+    seo/              JsonLd and FAQ components, schema objects
+    providers/        AppProviders (next-themes)
+  lib/
+    auth/get-user.ts        unified getUser() for Supabase and Clerk
+    supabase/               client, server, admin, service-role, types
+    hooks/                  use-dashboard-stats (SWR)
+    seo.ts                  generateSeoMetadata()
+  middleware.ts       auth gate for /dashboard, /settings, /billing
+supabase/schema.sql   profiles table, RLS policies, trigger
+```
+
+Env vars this app reads: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PROVIDER`, `PAYMENT_WEBHOOK_SECRET`, `WHOP_WEBHOOK_SECRET`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_NAME`.
+
+## 3. Design System Rules
+
+Product UI (OpenDesign tokens, source of truth `src/app/globals.css`):
+
+- All color lives in CSS variables consumed as shadcn tokens: `bg-background`, `text-foreground`, `border-border`, `bg-primary`, `text-muted-foreground`. Never hardcode a hex value in a component.
+- Brand ramp: `--primary` = `hsl(234 56% 60%)` (indigo). Hover and active stops come from the same hue.
+- Status tokens: success `#27a644`, warn `#eab308`, danger `#dc2626`. Use `text-destructive`, never a raw red.
+- Dark theme is the default (next-themes, `defaultTheme="dark"`).
+- Borders already carry alpha. Do not add an opacity modifier to `border-border`. Use `--border-soft` when a softer line is needed.
+- Font: Inter loaded with `next/font/google`, `display: swap`, mapped to `--font-sans`.
+- Weight scale: 400 (body), 510 (emphasis), 590 (headings). Weight 700 does not exist in this system. `font-bold` maps to 590.
+- Type scale: Tailwind sizes with negative tracking from `lg` upward (`-0.009em` to `-0.022em`). Do not add manual tracking to display headings.
+- Component selection: `@/components/ui/*` for primitives, `@/components/design/*` for sections. Do not invent wrapper components when flex/grid works.
+
+HeroUI is not part of this stack. Do not add it without explicit permission.
+
+Accessibility:
+- Interactive targets `min-h-[44px]`.
+- Focus rings come from the global `:focus-visible` rule. Do not remove outlines.
+- Contrast: body text passes WCAG AA on its surface. Keep that when changing colors.
+
+## 4. Coding & Planning Plan
+
+Plan before any code is written:
+
+1. State the goal and the acceptance check in one sentence.
+2. Read `.inloop` and `.cursorrules`.
+3. Outline the component tree and the data flow on paper: which components render, which helpers they call, where the data originates (Supabase table or API route).
+4. List the exact files that will change. Do not touch files outside that list.
+5. Check the existing pattern for that feature (for example, all auth goes through `getUser()`, all SEO through `generateSeoMetadata()`), then copy it.
+6. Implement in small steps. Run `npm run build` and `npx tsc --noEmit` after each step, not at the end.
+7. Report what changed and which check proves it works.
+
+Data flow rules:
+- Server Components read through `src/lib/supabase/server`.
+- API routes write through `src/lib/supabase/admin` or `src/lib/supabase/service-role`.
+- Components call `getUser()` from `src/lib/auth/get-user.ts`. Never call Supabase or Clerk directly inside a component.
+- The service-role key never reaches the client. Files that use it import `server-only`.
+
+## 5. In-Loop Engineering System
+
+Iterative workflow every agent must follow:
+
+- Rule 1: Read `.inloop` and `.cursorrules` before starting any task.
+- Rule 2: Break complex tasks into small, verifiable steps. Each step must have a check that can run.
+- Rule 3: Run `npm run build` and `npx tsc --noEmit` after every major change. Both must pass with zero errors before work is reported as done.
+- Rule 4: Never introduce breaking changes to the core backend (auth, webhooks, schema, middleware) without explicit permission.
+
+Additional loop rules:
+- Never commit, push, or deploy unless the user asked for it.
+- Never delete a file unless explicitly authorized.
+- While a dev server is running, use `tsc --noEmit` and lint only. Stop dev servers before a full build to avoid `.next` collisions.
+- Lockfile warnings, npm audit notices, and `next lint` deprecation warnings are ignored.
+- After a change, verify the affected route returns the expected status code before reporting completion.
+
+## 6. SEO, GEO, and AEO Directives
+
+SEO (search engines):
+- Every page gets metadata from `generateSeoMetadata()` in `src/lib/seo.ts`. It sets title, description, canonical, OpenGraph, and Twitter card. Never build a `Metadata` object by hand.
+- One `h1` per page. Headings descend in order: `h1` to `h2` to `h3` with no skipped levels.
+- Wrap page regions in semantic elements: `<main>`, `<section>`, `<article>`. Give sections `aria-labelledby` when they carry a heading.
+- When a route is added or removed, update `src/app/sitemap.ts` and confirm `src/app/robots.ts` still points at `/sitemap.xml`.
+- Images use `next/image` with descriptive alt text. Decorative images use empty alt.
+- Keep `/login` and `/signup` out of the sitemap.
+
+GEO (generative engine optimization):
+- JSON-LD lives in `src/components/seo/json-ld.tsx` and is rendered once in the root layout (`SoftwareApplication`, `Organization`).
+- Any new entity type (Product, FAQPage, BreadcrumbList) is added as a schema object next to the existing ones, then passed to `<JsonLd>`.
+- Keep facts about the product in plain declarative sentences: name, price, category, and what is included. Models extract claims that are stated directly.
+
+AEO (answer engine optimization):
+- Each page answers one question in its `h1` and repeats the answer in the first 40 to 60 words under the `h1`.
+- When building FAQ sections, always use the `<FAQ>` component from `@/components/seo/faq`.
+- The first paragraph of every answer must be exactly 40 to 60 words for optimal Answer Engine Optimization.
+- Always inject `FAQPage` JSON-LD when rendering FAQ content. The `<FAQ>` component does this: `mainEntity` with `Question` and `acceptedAnswer` for each item.
+- Use real question phrasing in headings ("How do I deploy the kit?") so the heading matches how users ask.
+- Tables and ordered lists are preferred for comparisons and steps. Answer engines parse them reliably.
+- Do not hide answer text behind client-only components. Answer content must render on the server.

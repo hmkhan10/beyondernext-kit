@@ -1,5 +1,5 @@
 -- ============================================================
--- FastFly SaaS Boilerplate — Database Schema
+-- SaaS Starter Database Schema
 --
 -- Paste this whole file into Supabase Studio -> SQL Editor -> Run.
 -- Safe to re-run: everything is create-or-replace / drop-and-recreate.
@@ -16,7 +16,11 @@ create table if not exists public.profiles (
   updated_at  timestamptz not null default now()
 );
 
-create index if not exists profiles_email_idx on public.profiles (email);
+-- UNIQUE, because the payment webhooks upsert profiles with ON CONFLICT (email).
+-- A plain index here makes every upsert fail with:
+--   "there is no unique or exclusion constraint matching the ON CONFLICT specification"
+drop index if exists profiles_email_idx;
+create unique index if not exists profiles_email_idx on public.profiles (email);
 
 -- ---------- updated_at ----------------------------------------------
 

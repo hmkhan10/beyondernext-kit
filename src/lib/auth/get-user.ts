@@ -1,5 +1,4 @@
 import 'server-only';
-import { auth } from '@clerk/nextjs/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service-role';
 
@@ -19,6 +18,9 @@ export async function getUser(): Promise<AuthUser | null> {
   const provider = process.env.AUTH_PROVIDER ?? 'supabase';
 
   if (provider === 'clerk') {
+    // Lazy import (see src/middleware.ts): never evaluate Clerk's module
+    // init on Supabase installs, where its keys may be absent entirely.
+    const { auth } = await import('@clerk/nextjs/server');
     const { userId } = await auth();
     if (!userId) return null;
 

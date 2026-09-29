@@ -10,8 +10,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 export const metadata: Metadata = generateSeoMetadata({
-  title: 'FastFly',
-  description: 'Production-ready Next.js boilerplate with auth, payments, and a dashboard already wired up.',
+  title: 'Your App',
+  description: 'Your App keeps projects, billing, and account settings in one place.',
 });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

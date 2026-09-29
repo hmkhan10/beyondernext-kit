@@ -1,13 +1,31 @@
 import { NextResponse, type NextRequest, type NextFetchEvent } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
-import { clerkMiddleware } from '@clerk/nextjs/server';
+import { isRateLimited, RATE_WINDOW_MS } from '@/lib/rate-limit';
 
 const PROTECTED_PREFIXES = ['/dashboard', '/settings', '/billing'];
 
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
+  // Brute-force brake on the auth entry points. Page loads and any other
+  // request to these paths count against the same per-IP, per-route budget.
+  const path = request.nextUrl.pathname;
+  if (path === '/login' || path === '/signup') {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'localhost';
+    if (isRateLimited(`${ip}:${path}`)) {
+      return new NextResponse('Too many requests. Please try again later.', {
+        status: 429,
+        headers: { 'Retry-After': String(Math.ceil(RATE_WINDOW_MS / 1000)) },
+      });
+    }
+  }
+
   const provider = process.env.AUTH_PROVIDER ?? 'supabase';
 
   if (provider === 'clerk') {
+    // Imported lazily on purpose: @clerk/nextjs decodes the publishable key
+    // at module load, so a top-level import crashes every route when the key
+    // is missing or still the .env.example placeholder. Supabase-only installs
+    // must never evaluate this import.
+    const { clerkMiddleware } = await import('@clerk/nextjs/server');
     const handler = clerkMiddleware(async (auth, req) => {
       const url = new URL(req.url);
       const pathname = url.pathname;

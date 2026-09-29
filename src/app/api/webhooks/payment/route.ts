@@ -2,11 +2,37 @@ import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 
+/**
+ * Generic SaaS payment webhook.
+ *
+ * Handles standard checkout and membership events from any provider that can
+ * sign its payloads (Stripe, Whop, and similar). A valid signature upgrades
+ * the matching profile to the pro plan. Idempotent: an already pro profile is
+ * left untouched.
+ *
+ * Provider-specific flows (license delivery, private repository invites) do
+ * not belong here. Keep this route generic.
+ */
+
+const ALLOWED_EVENTS = new Set([
+  'checkout.session.completed',
+  'membership.activated',
+  'membership.went_active',
+  'subscription.activated',
+  'payment.succeeded',
+  'invoice.paid',
+]);
+
 function verifySignature(rawBody: string, signature: string, secret: string): boolean {
   const expected = createHmac('sha256', secret).update(rawBody).digest('hex');
   const a = Buffer.from(signature);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function extractEventType(payload: Record<string, unknown>): string | null {
+  const value = payload.type ?? payload.event_type ?? payload.event;
+  return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
 function extractEmail(payload: Record<string, unknown>): string | null {
@@ -15,6 +41,7 @@ function extractEmail(payload: Record<string, unknown>): string | null {
   const email =
     (customer?.email as string | undefined) ??
     (obj.email as string | undefined) ??
+    (obj.customer_email as string | undefined) ??
     null;
   return email ? email.toLowerCase() : null;
 }
@@ -22,7 +49,7 @@ function extractEmail(payload: Record<string, unknown>): string | null {
 export async function POST(request: Request) {
   const secret = process.env.PAYMENT_WEBHOOK_SECRET;
   if (!secret) {
-    console.error('[webhook] PAYMENT_WEBHOOK_SECRET not configured');
+    console.error('[webhook:payment] PAYMENT_WEBHOOK_SECRET not configured');
     return NextResponse.json({ received: true });
   }
 
@@ -30,7 +57,7 @@ export async function POST(request: Request) {
   const signature = request.headers.get('stripe-signature') ?? request.headers.get('x-signature');
 
   if (!signature || !verifySignature(rawBody, signature, secret)) {
-    console.warn('[webhook] Invalid signature');
+    console.warn('[webhook:payment] Invalid signature');
     return NextResponse.json({ received: true });
   }
 
@@ -39,6 +66,12 @@ export async function POST(request: Request) {
     payload = JSON.parse(rawBody) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ received: true });
+  }
+
+  const eventType = extractEventType(payload);
+  if (eventType && !ALLOWED_EVENTS.has(eventType)) {
+    console.log(`[webhook:payment] Ignoring event type: ${eventType}`);
+    return NextResponse.json({ received: true, ignored: true });
   }
 
   const email = extractEmail(payload);
@@ -55,27 +88,25 @@ export async function POST(request: Request) {
       .eq('email', email)
       .maybeSingle();
 
-    const row = profile as unknown as { id: string; plan: string } | null;
-
-    if (!row) {
-      console.warn(`[webhook] No profile found for ${email}`);
+    if (!profile) {
+      console.warn(`[webhook:payment] No profile found for ${email}`);
       return NextResponse.json({ received: true });
     }
 
-    if (row.plan === 'pro') {
+    if (profile.plan !== 'free') {
       return NextResponse.json({ received: true });
     }
 
     const { error } = await supabase
       .from('profiles')
-      .update({ plan: 'pro' } as never)
-      .eq('id', row.id);
+      .update({ plan: 'pro' })
+      .eq('id', profile.id);
 
     if (error) {
-      console.error(`[webhook] Failed to update plan: ${error.message}`);
+      console.error(`[webhook:payment] Failed to update plan: ${error.message}`);
     }
   } catch (err) {
-    console.error('[webhook] Processing error:', err);
+    console.error('[webhook:payment] Processing error:', err);
   }
 
   return NextResponse.json({ received: true });

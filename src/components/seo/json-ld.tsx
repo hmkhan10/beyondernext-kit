@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? 'Your App';
 
 export function JsonLd({ schema }: { schema: Record<string, unknown> | Record<string, unknown>[] }) {
   const data = Array.isArray(schema) ? schema : [schema];
@@ -20,15 +21,14 @@ export function JsonLd({ schema }: { schema: Record<string, unknown> | Record<st
 export const softwareApplicationSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'FastFly',
+  name: SITE_NAME,
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
-  offers: { '@type': 'Offer', price: '58', priceCurrency: 'USD' },
 };
 
 export const organizationSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'FastFly',
+  name: SITE_NAME,
   url: SITE_URL,
 };

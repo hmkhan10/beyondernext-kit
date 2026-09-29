@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
-const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? 'FastFly';
+const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? 'Your App';
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 const DEFAULT_DESCRIPTION =
-  'Production-ready Next.js boilerplate with auth, payments, and a dashboard already wired up.';
+  'Your App keeps projects, billing, and account settings in one place.';
 
 type SeoInput = {
   title: string;

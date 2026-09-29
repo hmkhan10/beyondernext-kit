@@ -1,6 +1,8 @@
-# FastFly AI Rules
+Before executing ANY task, you MUST read and internalize the instructions in the `.inloop` file. All coding, design, and planning decisions must align with the `.inloop` engineering system.
 
-This is a full-stack Next.js App Router boilerplate.
+# SaaS Starter AI Rules
+
+This is a full-stack Next.js App Router starter. The `.inloop` file next to this one holds the full context: stack versions, design tokens, planning steps, workflow rules, and SEO directives.
 
 ## Component Selection
 - Use `@/components/ui/*` for primitives: Button, Input, Dialog, Dropdown, Table, Form.
@@ -41,7 +43,7 @@ This is a full-stack Next.js App Router boilerplate.
 - Always verify webhook signatures before processing.
 - Always return 200 OK from webhook handlers, even on error.
 - Use the admin client for database writes in API routes.
-- Apply rate limiting to public-facing routes (claim, invite). Return 429 when exceeded.
+- Apply rate limiting to public-facing routes (login, signup). Return 429 when exceeded.
 
 ## Performance
 - Use `next/image` for all images. Set `priority={true}` on the LCP image.

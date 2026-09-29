@@ -2,7 +2,6 @@
 
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from 'next-themes';
-import { AnalyticsProvider } from './AnalyticsProvider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 /**
@@ -33,7 +32,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
             Mounted once here so any page can use <Tooltip> directly —
             the sidebar keeps its own for its shorter delay. */}
         <TooltipProvider delayDuration={200}>
-          <AnalyticsProvider>{children}</AnalyticsProvider>
+          {children}
         </TooltipProvider>
       </ThemeProvider>
     </MotionConfig>

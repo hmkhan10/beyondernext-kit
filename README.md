@@ -1,14 +1,12 @@
-# FastFly
+# Your App
 
-Production-ready Next.js boilerplate with auth, payments, and a dashboard already connected.
+Production-ready Next.js SaaS starter with auth, payments, and a dashboard already connected.
 
 ## Getting Started
 
-### 1. Clone and install
+### 1. Install dependencies
 
 ```bash
-git clone https://github.com/hmkhan10/beyondernext-kit.git
-cd beyondernext-kit
 npm install
 ```
 
@@ -23,7 +21,8 @@ Fill in the required variables:
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Supabase Dashboard -> Settings -> API
 - `SUPABASE_SERVICE_ROLE_KEY`: Same page, marked "secret"
 - `AUTH_PROVIDER`: `supabase` or `clerk`
-- `PAYMENT_WEBHOOK_SECRET`: Your payment provider's webhook signing secret
+- `PAYMENT_WEBHOOK_SECRET`: Your payment provider's webhook signing secret (`/api/webhooks/payment`)
+- `WHOP_WEBHOOK_SECRET`: Your Whop webhook signing secret (`/api/webhooks/whop`)
 
 ### 3. Set up the database
 
@@ -45,24 +44,31 @@ Open http://localhost:3000.
 ```
 src/
 ├── app/
+│   ├── (auth)/
+│   │   ├── login/                 sign in page
+│   │   └── signup/                create account page
+│   ├── (dashboard)/               protected dashboard and settings routes
 │   ├── api/
-│   │   └── webhooks/payment/    generic payment webhook
-│   ├── claim/                   claim your access page
-│   ├── dashboard/               protected dashboard routes
-│   ├── settings/                user settings
-│   ├── layout.tsx               fonts, metadata, JSON-LD
-│   └── globals.css              design tokens
+│   │   ├── dashboard/stats/       dashboard summary endpoint
+│   │   └── webhooks/              payment and membership webhooks
+│   ├── faq/                       FAQ page with FAQPage JSON-LD
+│   ├── page.tsx                   landing page
+│   ├── layout.tsx                 fonts, metadata, JSON-LD
+│   └── globals.css                design tokens
 ├── components/
-│   ├── ui/                      shadcn/ui primitives
-│   ├── design/                  pre-styled sections (DashboardShell, PricingCard, EmptyState)
-│   └── seo/                     JSON-LD structured data
+│   ├── auth/                      OAuth buttons
+│   ├── dashboard/                 dashboard stats panel
+│   ├── settings/                  profile settings form
+│   ├── ui/                        shadcn/ui primitives
+│   ├── design/                    pre-styled sections (DashboardShell, PricingCard, EmptyState)
+│   └── seo/                       JSON-LD structured data, FAQ component
 ├── lib/
-│   ├── auth/get-user.ts         unified auth helper
-│   ├── supabase/                client, server, admin, types
-│   ├── seo.ts                   metadata helper
-│   └── github.ts                GitHub API helpers
-├── middleware.ts                dual-auth route protection
-└── supabase/schema.sql          database schema with RLS
+│   ├── auth/get-user.ts           unified auth helper
+│   ├── supabase/                  client, server, admin, types
+│   ├── hooks/                     SWR data hooks
+│   └── seo.ts                     metadata helper
+├── middleware.ts                  dual-auth route protection
+└── supabase/schema.sql            database schema with RLS
 ```
 
 ## Auth
@@ -76,13 +82,14 @@ Both providers write to the same `profiles` table. The unified `getUser()` helpe
 
 ## Payments
 
-One webhook endpoint handles all providers:
+Two webhook endpoints:
 
 ```
-POST /api/webhooks/payment
+POST /api/webhooks/payment    any provider that signs its payloads
+POST /api/webhooks/whop       Whop membership events
 ```
 
-The handler verifies the signature, extracts the customer email, and updates the user's plan to `pro` via the admin client. It is idempotent: duplicate events are no-ops.
+Both handlers verify the signature, extract the customer email, and set the user's plan to `pro` via the admin client. The generic handler only processes standard checkout and membership events and ignores anything else. Both are idempotent: duplicate events are no-ops.
 
 ## Deployment
 

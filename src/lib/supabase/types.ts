@@ -37,6 +37,9 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        // Required by supabase-js's generic schema constraint. Without it every
+        // query result collapses to `never` and callers must cast.
+        Relationships: [];
       };
     };
     Views: {

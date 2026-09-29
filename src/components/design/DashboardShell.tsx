@@ -21,7 +21,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   async function signOut() {
     const supabase = createClient();
     await supabase.auth.signOut();
-    window.location.href = '/claim';
+    window.location.href = '/login';
   }
 
   return (
@@ -44,7 +44,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       >
         <div className="flex h-16 items-center justify-between border-b border-stone-800 px-4">
           {(!collapsed || mobileOpen) && (
-            <span className="text-lg font-semibold text-stone-100">FastFly</span>
+            <span className="text-lg font-semibold text-stone-100">Your App</span>
           )}
           <button
             onClick={() => {
