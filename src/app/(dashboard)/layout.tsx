@@ -1,32 +1,42 @@
 import { redirect } from 'next/navigation';
-import { getProfile } from '@/lib/billing';
-import { DashboardShell } from '@/components/dashboard/DashboardShell';
+import { createClient } from '@/lib/supabase/server';
 
-/**
- * Server Component — runs on every request for any route under (dashboard).
- *
- * The middleware already bounced anonymous users, so this check looks
- * redundant. It isn't: middleware is a routing concern you might edit or
- * narrow later, and this is the last gate before protected data gets read.
- * Belt and suspenders costs four lines.
- *
- * The shell below owns the interactive chrome (collapse, top bar, route
- * transition) and takes the profile as plain props.
- */
+export const dynamic = 'force-dynamic';
+
+interface ProfileRow {
+  plan: string;
+}
+
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await getProfile();
+  const supabase = await createClient();
 
-  if (!profile) {
-    redirect('/login');
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect('/claim');
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('plan')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  const row = profile as unknown as ProfileRow | null;
+
+  if (!row || row.plan !== 'pro') {
+    redirect('/claim');
   }
 
   return (
-    <DashboardShell email={profile.email ?? 'unknown'} plan={profile.plan}>
-      {children}
-    </DashboardShell>
+    <div className="min-h-screen bg-stone-950 text-stone-100">
+      <main className="container mx-auto p-4 sm:p-6">{children}</main>
+    </div>
   );
 }

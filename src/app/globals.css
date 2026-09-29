@@ -202,6 +202,110 @@
       0 0 0 1px hsl(var(--brand-500) / 0.22),
       0 12px 32px -16px hsl(var(--brand-500) / 0.45);
   }
+
+  /* Same ramp as .text-gradient, frozen. Animated gradient text is a hero
+     treatment; on a stat number it reads as a rendering bug. */
+  .text-gradient-brand {
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--brand-400)) 0%,
+      hsl(var(--brand-600)) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Glassmorphism for chrome that sits over the mesh background: enough
+     translucency to show it, enough blur to keep text readable. */
+  .glass {
+    background: hsl(var(--card) / 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Hairline white edge + inner highlight. The pairing is what makes a dark
+     card read as glass rather than as a grey rectangle. */
+  .gradient-border {
+    border: 1px solid hsl(0 0% 100% / 0.1);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.06),
+      0 18px 40px -28px hsl(var(--brand-500) / 0.55);
+  }
+
+  /* Dashboard backdrop. Fixed, pointer-transparent, and deliberately faint —
+     the moment you can describe the shapes it stops being a backdrop. */
+  .mesh-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(42rem 42rem at 10% -15%, hsl(var(--brand-500) / 0.13), transparent 62%),
+      radial-gradient(36rem 36rem at 92% -5%, hsl(var(--brand-400) / 0.1), transparent 58%),
+      radial-gradient(32rem 32rem at 55% 115%, hsl(var(--brand-600) / 0.11), transparent 60%);
+    animation: mesh-drift 26s ease-in-out infinite alternate;
+  }
+
+  /* ±2px drift for icons sitting in gradient rings. Transform only, so it
+     never triggers layout. */
+  .icon-float {
+    animation: icon-float 3s ease-in-out infinite;
+  }
+
+  /* Status dot for "Active" rows. One element, no sprite. */
+  .dot-pulse {
+    animation: dot-pulse 2s ease-in-out infinite;
+  }
+
+  /* Press feedback standing in for a per-click JS ripple: the flash comes
+     from :active, so nothing runs on the click path. */
+  .press-ripple {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .press-ripple::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 50% 50%,
+      hsl(0 0% 100% / 0.32),
+      hsl(0 0% 100% / 0) 65%
+    );
+    opacity: 0;
+    transform: scale(0.5);
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s ease;
+    pointer-events: none;
+  }
+  .press-ripple:active::after {
+    opacity: 1;
+    transform: scale(1.7);
+    transition: none;
+  }
+
+  /* Shimmer sweep for skeleton rows. */
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background: hsl(var(--muted) / 0.6);
+  }
+  .skeleton-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(0 0% 100% / 0.14),
+      transparent
+    );
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
 }
 
 @keyframes gradient-x {
@@ -210,5 +314,56 @@
   }
   100% {
     background-position: 200% 50%;
+  }
+}
+
+@keyframes mesh-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, -1.5%, 0) scale(1.05);
+  }
+}
+
+@keyframes icon-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 hsl(var(--success) / 0.45);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 0 4px hsl(var(--success) / 0);
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* One switch for every CSS animation and transition in the app. Framer Motion
+   is covered separately by <MotionConfig reducedMotion="user"> — the two
+   have to agree, or reduced-motion users get half the motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

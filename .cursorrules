@@ -1,23 +1,35 @@
-# Beyondernext UI Rules for AI
+# FastFly AI Rules
 
+## Component Selection
+- Use `@/components/ui/*` for primitives: Button, Input, Dialog, Dropdown, Table, Form.
+- Use `@/components/design/*` for complex sections: Hero, Pricing, Feature grids, Dashboard layouts.
 
-1. Component Selection
-   - Use `@/components/ui/*` (shadcn) for basic interactive primitives: Buttons, Inputs, Forms, Dialogs, Dropdowns, Tables.
-   - Use `@/components/design/*` (OpenDesign) for complex, pre-styled sections: Hero banners, Pricing tables, Feature grids, Dashboard layouts, Testimonials.
+## Auth
+- Always use the unified `getUser()` helper from `@/lib/auth/get-user.ts`. Never call Supabase or Clerk directly in components.
+- Never expose the service-role key to the client. Only use it in Server Components and API routes.
 
+## Database
+- Always use the generated types from `@/lib/supabase/types` for database queries.
+- Use the service-role client (`@/lib/supabase/service-role`) for all writes in API routes.
+- Use the server client (`@/lib/supabase/server`) for reads in Server Components.
 
-2. Styling and UX Principles
-   - NEVER hardcode colors (e.g., `bg-[#121212]`). Always use Tailwind semantic classes (e.g., `bg-background`, `text-muted-foreground`).
-   - Rely strictly on the CSS variables defined in `globals.css`.
-   - Maintain clear visual hierarchy. Use `text-foreground` for primary data and `text-muted-foreground` for secondary metadata.
-   - Ensure all interactive elements have clear, accessible hover and focus states.
+## Styling
+- Never hardcode colors. Use semantic Tailwind classes: `bg-background`, `text-foreground`, `text-muted-foreground`.
+- Rely on CSS variables defined in `globals.css`.
 
+## Metadata
+- Always use the `generateSeoMetadata()` helper from `@/lib/seo` for new pages.
+- Never construct `Metadata` objects manually.
 
-3. Layout
-   - Use standard Tailwind flex/grid for layout. Do not invent custom wrapper components unless absolutely necessary.
-   - Apply consistent spacing using the Tailwind spacing scale (e.g., `gap-4`, `p-6`).
+## Forms
+- Always use `react-hook-form` with `zod` validation and shadcn `<Form>` components.
+- Provide clear, immediate feedback for validation errors.
 
+## Layout
+- Use standard Tailwind flex/grid. Do not invent custom wrapper components.
+- Apply consistent spacing using the Tailwind spacing scale.
 
-4. Forms and Data Entry
-   - Always use `react-hook-form` with `zod` validation and shadcn `<Form>` components for user input.
-   - Provide clear, immediate feedback for validation errors.
+## API Routes
+- Always verify webhook signatures before processing.
+- Always return 200 OK from webhook handlers, even on error.
+- Use the service-role client for database writes in API routes.
