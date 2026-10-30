@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import tailwindcssAnimate from 'tailwindcss-animate';
 
 const config: Config = {
   darkMode: 'class',
@@ -111,7 +112,7 @@ const config: Config = {
         bold: '590',
       },
       // Size stops stay on the Tailwind scale; the tracking is what OpenDesign
-      // adds. Inter is meant to compress as it grows — negative tracking
+      // adds. Inter is meant to compress as it grows, negative tracking
       // from the body-large step upward, -0.022em once type is display-sized.
       fontSize: {
         xs: ['0.75rem', { lineHeight: '1rem' }],
@@ -157,7 +158,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [tailwindcssAnimate],
 };
 
 export default config;

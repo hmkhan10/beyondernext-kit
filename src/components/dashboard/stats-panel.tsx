@@ -25,7 +25,7 @@ export function StatsPanel() {
     { label: 'Total accounts', value: String(data.totalUsers) },
     { label: 'Pro accounts', value: String(data.proUsers) },
     { label: 'Free accounts', value: String(data.freeUsers) },
-    { label: 'Recent signups', value: String(data.recentUsers?.length ?? 0) },
+    { label: 'Recent signups', value: String(data.recentSignups ?? 0) },
   ];
 
   return <StatsGrid items={items} title="Accounts" description="Counts across all plans." />;

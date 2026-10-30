@@ -6,7 +6,7 @@
    Design tokens
    Source of truth: OpenDesign design-systems/linear-app/tokens.css plus the
    component contract in design-systems/linear-app/DESIGN.md. Every literal
-   colour in the app lives in this file — components read the shadcn
+   colour in the app lives in this file, components read the shadcn
    variables through Tailwind, never a hex value of their own.
 
    Two rules that are easy to break and expensive to debug:
@@ -16,7 +16,7 @@
       opacity modifiers (`bg-primary/10` → `hsl(var(--primary) / 0.1)`).
    2. The border tokens carry their own `/ 0.08` alpha, which is how the
       OpenDesign semi-transparent white borders survive the round trip. Do
-      not add an opacity modifier on top of `border-border` — `hsl(… / 0.08 /
+      not add an opacity modifier on top of `border-border`, `hsl(… / 0.08 /
       0.5)` is not a valid colour. Use `--border-soft` instead.
 
    Dark is the default: next-themes sets `defaultTheme="dark"` in
@@ -25,7 +25,7 @@
 
 @layer base {
   :root {
-    /* Brand ramp — the only chromatic colour in the system. Light stops are
+    /* Brand ramp, the only chromatic colour in the system. Light stops are
        derived from OpenDesign's accent (#5e6ad2, hover #828fff, active
        #4752c4) so hover, active and text tints stay in one hue. */
     --brand-200: 234 100% 90%;
@@ -164,7 +164,7 @@
    instead: a CSS rule always beats a presentation attribute, so Recharts'
    own defaults lose to these two selectors.
 
-   Keep the `.od-chart` scope — without it these rules would reach into
+   Keep the `.od-chart` scope, without it these rules would reach into
    every chart on the site. */
 @layer components {
   .od-chart .recharts-cartesian-grid line {
@@ -233,7 +233,7 @@
       0 18px 40px -28px hsl(var(--brand-500) / 0.55);
   }
 
-  /* Dashboard backdrop. Fixed, pointer-transparent, and deliberately faint —
+  /* Dashboard backdrop. Fixed, pointer-transparent, and deliberately faint ,
      the moment you can describe the shapes it stops being a backdrop. */
   .mesh-bg {
     position: fixed;
@@ -355,7 +355,7 @@
 }
 
 /* One switch for every CSS animation and transition in the app. Framer Motion
-   is covered separately by <MotionConfig reducedMotion="user"> — the two
+   is covered separately by <MotionConfig reducedMotion="user">, the two
    have to agree, or reduced-motion users get half the motion. */
 @media (prefers-reduced-motion: reduce) {
   *,

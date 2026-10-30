@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 /**
  * Page frame for dashboard routes: header band, action row, content.
  *
- * OpenDesign owns the frame — hierarchy, the hairline under the header, the
+ * OpenDesign owns the frame, hierarchy, the hairline under the header, the
  * column width. Everything the user can click goes in `actions` as shadcn
  * components (`<Button>`, `<DropdownMenu>`), which is what keeps the two
  * libraries looking like one product: the frame never renders a control of

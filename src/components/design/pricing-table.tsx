@@ -6,7 +6,7 @@ import { Check } from 'lucide-react';
  * Pricing table. Structure follows OpenDesign's card contract (DESIGN.md
  * §4 → Cards & Containers): translucent surface, 1px hairline border, 8px
  * radius, and depth from the luminance step instead of a drop shadow. The
- * highlighted plan changes only its border and one label — the rest of the
+ * highlighted plan changes only its border and one label, the rest of the
  * row stays identical so the eye compares features, not decoration.
  *
  * `cta` is a slot. Pass a shadcn `<Button>`; this component owns layout,

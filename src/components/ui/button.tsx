@@ -17,7 +17,7 @@ const buttonVariants = cva(
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
         // Demo variants. They reach for the brand ramp instead of the neutral
-        // tokens on purpose — these are the call-to-action styles, and the
+        // tokens on purpose, these are the call-to-action styles, and the
         // accent is reserved for exactly this.
         //
         // `bg-[length:200%]` + the position slide is what animates the
@@ -40,7 +40,7 @@ const buttonVariants = cva(
         'ghost-glow':
           'border border-border bg-background/60 text-foreground hover:bg-accent hover:text-accent-foreground',
         // Warm dashboard CTA. The dashboard is deliberately free of the brand
-        // blue — amber on stone is its accent — so its primary action needs a
+        // blue, amber on stone is its accent, so its primary action needs a
         // variant that does not reach for the ramp.
         warm: 'rounded-full bg-gradient-to-r from-amber-300 to-orange-400 text-stone-950 shadow-[0_8px_20px_-10px_rgba(251,146,60,0.8)] hover:from-amber-200 hover:to-orange-300 hover:shadow-[0_0_20px_rgba(251,191,36,0.35)] active:scale-95 [&:hover>svg]:scale-110',
         'warm-outline':
@@ -48,7 +48,7 @@ const buttonVariants = cva(
       },
       size: {
         // Shape comes from the variant (bubble is a pill), so the size stops
-        // deliberately do not set a radius — two conflicting `rounded-*`
+        // deliberately do not set a radius, two conflicting `rounded-*`
         // classes in one string is how a pill quietly renders as a rectangle.
         default: 'h-10 px-4 py-2',
         sm: 'h-9 px-3',

@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 export type Feature = {
   title: string;
   description: string;
-  /** Optional leading mark — a lucide icon or a short text label. */
+  /** Optional leading mark, a lucide icon or a short text label. */
   icon?: ReactNode;
 };
 

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
  * .stack-N) and the section rhythm in DESIGN.md §Whitespace Philosophy:
  * 80px desktop, 48px tablet, 32px phone.
  *
- * Sections separate with space, not with a divider line — pass `divider`
+ * Sections separate with space, not with a divider line, pass `divider`
  * only when two bands genuinely need an edge.
  */
 
@@ -24,7 +24,7 @@ export function Container({ className, ...props }: ContainerProps) {
 type SectionProps = React.ComponentPropsWithoutRef<'section'> & {
   /** 1px rule above the band. Default is no rule. */
   divider?: boolean;
-  /** Skip the vertical rhythm — for bands inside an already padded shell. */
+  /** Skip the vertical rhythm, for bands inside an already padded shell. */
   flush?: boolean;
 };
 

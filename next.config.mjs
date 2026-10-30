@@ -27,10 +27,11 @@ const nextConfig = {
   },
 
   webpack: (config, { isServer }) => {
-    if (!isServer) {
-      const cacheGroups = config.optimization.splitChunks?.cacheGroups ?? {};
-      config.optimization.splitChunks.cacheGroups = {
-        ...cacheGroups,
+    // splitChunks is `false` in dev, so guard the object before writing to it.
+    const splitChunks = config.optimization.splitChunks;
+    if (!isServer && splitChunks) {
+      splitChunks.cacheGroups = {
+        ...(splitChunks.cacheGroups ?? {}),
         // framer-motion in its own long-lived chunk: a copy change never
         // re-downloads it. Next's built-in `framework` group stays untouched.
         motion: {

@@ -8,7 +8,7 @@ import { Container } from '@/components/design/section';
  * that sits back at weight 400 in the muted colour.
  *
  * `actions` and `aside` are slots. Put shadcn `<Button>` elements in
- * `actions` — the hero owns hierarchy, the button owns the click target.
+ * `actions`, the hero owns hierarchy, the button owns the click target.
  */
 
 type HeroProps = {

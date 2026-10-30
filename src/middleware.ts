@@ -9,8 +9,14 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   // request to these paths count against the same per-IP, per-route budget.
   const path = request.nextUrl.pathname;
   if (path === '/login' || path === '/signup') {
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'localhost';
-    if (isRateLimited(`${ip}:${path}`)) {
+    // x-real-ip is written by the platform and cannot be spoofed the way a
+    // client supplied X-Forwarded-For can, so prefer it and fall back only
+    // for local dev, where neither header exists.
+    const ip =
+      request.headers.get('x-real-ip')?.trim() ||
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      'localhost';
+    if (await isRateLimited(`${ip}:${path}`)) {
       return new NextResponse('Too many requests. Please try again later.', {
         status: 429,
         headers: { 'Retry-After': String(Math.ceil(RATE_WINDOW_MS / 1000)) },
@@ -91,6 +97,6 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!_next/static|_next/image|favicon\\.ico|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };

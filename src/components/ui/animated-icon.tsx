@@ -7,7 +7,7 @@ type AnimatedIconProps = {
   /**
    * The icon as an element (`<Users />`), not the component reference.
    * A reference is a function, and functions cannot cross a
-   * server → 'use client' boundary — the page would fail to render.
+   * server → 'use client' boundary, the page would fail to render.
    */
   icon: ReactNode;
   /** Gradient ring + tint. One ramp per meaning, so colour still carries information. */
@@ -38,7 +38,7 @@ const SIZES = {
  * The float is a transform-only loop (±2px) so it never costs layout, and it
  * pauses under prefers-reduced-motion via the global switch in globals.css.
  * The `group-hover` scale means every parent that wants the hover reaction
- * only has to add `group` — the icon does not need to be a client component.
+ * only has to add `group`, the icon does not need to be a client component.
  */
 export function AnimatedIcon({
   icon,

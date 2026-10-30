@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Never let a superseded run finish in the background and report on a commit
+# that has already moved on.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: lint, typecheck, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # A standalone clone of this repo has no lockfile, because the kit is
+      # normally consumed inside a workspace that owns one. Install whichever
+      # way the repository allows.
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Catches schema.sql and types.ts drifting apart, which is the drift the
+      # Supabase CLI check would catch but cannot run without a live project.
+      - name: Check database types against the schema
+        run: npm run db:types:check
+
+      - name: Build
+        run: npm run build
+
+  schema:
+    name: schema smoke test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/kit
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the postgres client
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+
+      # Applies supabase/schema.sql to a real PostgreSQL instance and asserts
+      # the contract the app depends on: sign-up writes both rows, RLS hides
+      # the billing tables, the event ledger rejects replays, and the plan and
+      # status checks reject values the code cannot handle.
+      - name: Apply the schema and run assertions
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/smoke.sql

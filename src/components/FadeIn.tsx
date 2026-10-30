@@ -12,7 +12,7 @@ type FadeInProps = {
 /**
  * The animation primitive for the onboarding steps.
  *
- * 12px of travel and a 500ms fade — enough that the steps read as a
+ * 12px of travel and a 500ms fade, enough that the steps read as a
  * sequence, not so much that anyone waiting on a clone command notices.
  *
  * `whileInView` + `once: true` plays it the first time it scrolls into
