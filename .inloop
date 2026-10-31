@@ -27,7 +27,7 @@ Standard user flow:
 | Auth primary | Supabase Auth via `@supabase/ssr` | ^0.6.1 |
 | Database | Supabase Postgres via `@supabase/supabase-js` | ^2.47.1 |
 | Auth optional | Clerk (`AUTH_PROVIDER=clerk`) | ^5.7.5 |
-| Payments | Signed webhooks (Stripe style, Whop) | crypto HMAC (no SDK) |
+| Payments | Stripe checkout plus signed webhooks from Whop, Polar, DodoPay, Lemon Squeezy, Paddle, PayPal | Stripe SDK + crypto HMAC + adapters |
 | Forms | react-hook-form + zod + shadcn Form | ^7.89.0 / ^3.24.1 |
 | Icons | lucide-react | ^0.469.0 |
 | Motion | framer-motion | ^11.15.0 |
@@ -48,8 +48,13 @@ src/
       billing/portal/    Stripe customer portal session
       cron/emails/       drains the email_outbox, bearer guarded
       dashboard/stats/   dashboard summary endpoint
-      webhooks/payment/  generic payment webhook
+      webhooks/payment/  Stripe webhook and legacy HMAC path
       webhooks/whop/     Whop membership webhook
+      webhooks/polar/    Polar webhook
+      webhooks/dodopay/  Dodo Payments webhook
+      webhooks/lemonsqueezy/  Lemon Squeezy webhook
+      webhooks/paddle/   Paddle Billing webhook
+      webhooks/paypal/   PayPal webhook
     faq/              FAQ page with FAQPage JSON-LD
     page.tsx          landing page
     layout.tsx        metadata + JSON-LD + providers
@@ -64,7 +69,7 @@ src/
     providers/        AppProviders (next-themes) and ReactQueryProvider for the TanStack build
   lib/
     auth/get-user.ts        unified getUser() for Supabase and Clerk
-    billing/                plans, Stripe client, subscription sync
+    billing/                plans, Stripe client, subscription sync, provider adapters
     email/                  templates and Resend outbox drain
     supabase/               client, server, admin, service-role, types
     hooks/                  use-dashboard-stats (SWR or TanStack Query)
@@ -78,8 +83,10 @@ supabase/smoke.sql    applies the schema to Postgres and asserts the contract
 
 Env vars this app reads are listed with descriptions in `.env.example`. The
 hard requirements are `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-and `SUPABASE_SERVICE_ROLE_KEY`. Everything else (Clerk, Stripe, Whop, Resend,
-Upstash, Stitch) is optional and disabled until its block is filled in.
+and `SUPABASE_SERVICE_ROLE_KEY`. Everything else (Clerk, Stripe, Whop, Polar,
+DodoPay, Lemon Squeezy, Paddle, PayPal, Resend, Upstash, Stitch) is optional and
+disabled until its block is filled in. A provider webhook answers 503 until its
+signing secret is set.
 
 ## 3. Design System Rules
 

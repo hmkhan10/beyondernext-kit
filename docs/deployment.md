@@ -7,6 +7,8 @@
 - [ ] Every variable in `.env.example` filled or explicitly left blank
 - [ ] Upstash set, otherwise rate limits are per instance
 - [ ] Stripe webhook registered against the production URL
+- [ ] Any other provider you accept has its webhook registered and its signing
+      secret set. Unset providers answer `503`, which is the intended closed state.
 - [ ] Resend sending domain verified
 
 ## Vercel
@@ -32,6 +34,7 @@ See `.env.example` for the full annotated list. The three groups:
 | --- | --- | --- |
 | Supabase | yes | Server fails with a setup message without them |
 | Stripe | for billing | The Billing page hides its buttons until both key and price are set |
+| Other providers | optional | Polar, DodoPay, Lemon Squeezy, Paddle and PayPal each close their route until configured |
 | Resend and `CRON_SECRET` | for email | Without them the outbox fills and nothing is sent |
 
 ## Cron

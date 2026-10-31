@@ -1,8 +1,13 @@
 # Billing
 
-Stripe is the shipped integration. The schema keeps a `provider` column on
-`subscriptions`, `payments` and `webhook_events` so a second provider can be
-added later without a migration, but the code paths in this guide are Stripe.
+Stripe is the default integration and the only one with checkout and portal
+buttons wired into the Billing page. Polar, Dodo Payments, Lemon Squeezy, Paddle
+and PayPal are accepted through the adapter layer in
+`src/lib/billing/providers/`: they verify their own signatures and write the
+same `subscriptions`, `payments` and `profiles.plan` rows as Stripe. The schema
+carries a `provider` column on `subscriptions`, `payments` and
+`webhook_events`, so several providers can run side by side without a
+migration.
 
 ## What is wired
 
@@ -13,7 +18,9 @@ added later without a migration, but the code paths in this guide are Stripe.
 | Stripe object to database writes | `src/lib/billing/sync.ts` |
 | Checkout session creation | `src/app/api/billing/checkout/route.ts` |
 | Customer portal session | `src/app/api/billing/portal/route.ts` |
-| Webhook | `src/app/api/webhooks/payment/route.ts` |
+| Stripe webhook | `src/app/api/webhooks/payment/route.ts` |
+| Provider adapters | `src/lib/billing/providers/` |
+| Shared provider write path | `src/lib/billing/provider-webhook.ts` |
 | Billing page | `src/app/(dashboard)/billing/page.tsx` |
 | Upgrade and manage buttons | `src/components/billing/billing-action.tsx` |
 
@@ -129,14 +136,64 @@ would otherwise retry until it expired.
 5. Extend `isPlanId()` consumers as needed. It is derived from `PLANS`, so the
    type narrows automatically.
 
-## Adding another provider
+## Polar, Dodo, Lemon Squeezy, Paddle and PayPal
 
-The tables already carry `provider`. The work is one more branch in
-`POST /api/webhooks/payment` that verifies that provider's signature and maps
-its objects through `syncSubscription`, `recordInvoicePayment` and
-`queueEmail`. Keep provider verification in its own block: the generic HMAC
-path in that route exists for providers that sign with a plain `x-signature`,
-and it must not be reachable when a Stripe signature is present.
+Each provider has a route under `app/api/webhooks/<provider>` and an adapter in
+`src/lib/billing/providers/`. The route is a binding; verification and parsing
+live in the adapter, and every adapter returns the same `NormalizedEvent`.
+
+| Provider | Route | Verification |
+| --- | --- | --- |
+| Polar | `/api/webhooks/polar` | Standard Webhooks headers, with the legacy Polar key accepted |
+| Dodo Payments | `/api/webhooks/dodopay` | Standard Webhooks headers |
+| Lemon Squeezy | `/api/webhooks/lemonsqueezy` | `X-Signature`, hex HMAC-SHA256 of the body |
+| Paddle | `/api/webhooks/paddle` | `Paddle-Signature` as `ts=;h1=`, digest covers `ts:body` |
+| PayPal | `/api/webhooks/paypal` | Server-side `verify-webhook-signature` call with an OAuth token |
+
+What the adapters guarantee:
+
+- **Closed by default.** A route answers `503` until its secret is set. PayPal
+  also needs its client id, client secret and webhook id.
+- **Signature before parse.** The raw body is verified first. A bad signature is
+  `401` and nothing is parsed or written.
+- **Same replay protection.** Events are claimed in `webhook_events` under the
+  provider name, so a retried delivery is a `200` no-op.
+- **Same write path.** `provider-webhook.ts` resolves the user, writes the
+  payment row, upserts the subscription and updates `profiles.plan`.
+
+## Identity for the adapters
+
+Stripe gets the user id from checkout metadata. The adapters try, in order:
+
+1. The provider subscription id against `subscriptions.provider_subscription_id`
+2. The customer id against `subscriptions.provider_customer_id`
+3. A user id the provider echoed back: `metadata.user_id`,
+   `custom_data.user_id`, `custom_id`, or `meta.custom_data.user_id`
+4. The buyer email against `profiles.email`
+
+Paddle sends no email in the notification. To grant a plan there, put
+`custom_data.user_id` (or `custom_data.email`) on the transaction at checkout.
+An event that matches nothing is recorded and skipped, never guessed.
+
+## Plan mapping per provider
+
+`planIdForProviderPrice()` in `src/lib/billing/plans.ts` maps the purchased
+item to a plan using env: `POLAR_PRODUCT_*`, `DODO_PRODUCT_*`,
+`LEMONSQUEEZY_VARIANT_*`, `PADDLE_PRICE_*`, `PAYPAL_PLAN_*`. A status-only event
+carries no price, so it keeps the current plan while the subscription is still
+entitled. Only `active`, `trialing` and `past_due` carry a paid plan.
+
+## Adding a provider
+
+1. Add one file to `src/lib/billing/providers/` that returns an `Adapter`.
+2. Add it to `PROVIDER_ADAPTERS` in `providers/index.ts` and to `ProviderId`.
+3. Add `app/api/webhooks/<name>/route.ts` calling
+   `handleProviderWebhook('<name>', request)`.
+4. Add the signing secret and product id variables to `.env.example` and to
+   `PROVIDER_PRICE_ENV`.
+5. Add the route to the README table.
+
+The write path does not change, and the schema already accepts the row.
 
 ## Testing without spending money
 

@@ -17,6 +17,8 @@ import { isPlanId, planIdForPriceId, type PlanId } from './plans';
 type Db = SupabaseClient<Database>;
 
 export type UserHints = {
+  /** Billing provider the ids belong to. Defaults to Stripe. */
+  provider?: string;
   /** Set by the checkout route as session and subscription metadata. */
   metadataUserId?: string | null;
   /** Stripe subscription id, the most reliable key an invoice carries. */
@@ -44,11 +46,13 @@ function idOf(value: string | { id: string } | null | undefined): string | null 
 }
 
 export async function resolveUserId(db: Db, hints: UserHints): Promise<string | null> {
+  const provider = hints.provider ?? 'stripe';
+
   if (hints.subscriptionId) {
     const { data } = await db
       .from('subscriptions')
       .select('user_id')
-      .eq('provider', 'stripe')
+      .eq('provider', provider)
       .eq('provider_subscription_id', hints.subscriptionId)
       .maybeSingle();
     if (data) return data.user_id;
@@ -67,7 +71,7 @@ export async function resolveUserId(db: Db, hints: UserHints): Promise<string | 
     const { data } = await db
       .from('subscriptions')
       .select('user_id')
-      .eq('provider', 'stripe')
+      .eq('provider', provider)
       .eq('provider_customer_id', hints.customerId)
       .maybeSingle();
     if (data) return data.user_id;

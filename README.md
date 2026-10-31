@@ -55,6 +55,13 @@ Every variable the kit reads:
 | `STRIPE_WEBHOOK_SECRET` | for billing | Webhook endpoint pointing at `/api/webhooks/payment` |
 | `PAYMENT_WEBHOOK_SECRET` | for non-Stripe providers | Plain HMAC secret for `/api/webhooks/payment` with `x-signature` |
 | `WHOP_WEBHOOK_SECRET` | for `/api/webhooks/whop` | Whop dashboard -> webhooks |
+| `POLAR_WEBHOOK_SECRET` | for `/api/webhooks/polar` | Polar dashboard -> Settings -> Webhooks |
+| `DODO_WEBHOOK_SECRET` | for `/api/webhooks/dodopay` | Dodo dashboard -> Developer -> Webhooks |
+| `LEMONSQUEEZY_WEBHOOK_SECRET` | for `/api/webhooks/lemonsqueezy` | Lemon Squeezy -> Settings -> Webhooks (the signing secret, not the API key) |
+| `PADDLE_WEBHOOK_SECRET` | for `/api/webhooks/paddle` | Paddle -> Developer Tools -> Notifications |
+| `PAYPAL_WEBHOOK_ID` | for `/api/webhooks/paypal` | PayPal Developer Dashboard -> Webhooks |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | for `/api/webhooks/paypal` | Same dashboard -> Apps & Credentials |
+| `*_PRO`, `*_ENTERPRISE` | optional, per provider | Product, variant, price or plan id that maps a purchase to a plan. The exact names are in `.env.example` |
 | `RESEND_API_KEY` | for email | https://resend.com -> API keys |
 | `EMAIL_FROM` | for email | Sender, use a domain you verified in Resend |
 | `CRON_SECRET` | for `/api/cron/emails` | Any long random string, also set on the Vercel project. Unset, and the drain refuses to run |
@@ -113,7 +120,7 @@ src/
 │   │   ├── billing/               checkout and customer portal sessions
 │   │   ├── cron/emails/           outbox drain, guarded by CRON_SECRET
 │   │   ├── dashboard/stats/       authenticated dashboard counts
-│   │   └── webhooks/              Stripe and membership webhooks
+│   │   └── webhooks/              Stripe, membership and provider webhooks
 │   ├── faq/                       FAQ page with FAQPage JSON-LD
 │   ├── page.tsx                   landing page
 │   ├── layout.tsx                 fonts, metadata, JSON-LD, env preflight
@@ -132,7 +139,7 @@ src/
 ├── lib/
 │   ├── auth/get-user.ts           unified auth helper
 │   ├── auth/route-guard.ts        401 and 400 helpers for API routes
-│   ├── billing/                   plans, Stripe client, event to table writes
+│   ├── billing/                   plans, Stripe client, adapters, table writes
 │   ├── email/                     templates, queueEmail, drainOutbox
 │   ├── env.ts                     isSettled() placeholder detection
 │   ├── rate-limit.ts              shared store or in-memory limiter
@@ -169,6 +176,11 @@ POST /api/billing/checkout     creates a Stripe Checkout session
 POST /api/billing/portal       opens the Stripe customer portal
 POST /api/webhooks/payment     Stripe events, or HMAC from other providers
 POST /api/webhooks/whop        Whop membership events
+POST /api/webhooks/polar       Polar events
+POST /api/webhooks/dodopay     Dodo Payments events
+POST /api/webhooks/lemonsqueezy  Lemon Squeezy events
+POST /api/webhooks/paddle      Paddle Billing events
+POST /api/webhooks/paypal      PayPal events
 GET  /api/dashboard/stats      account counts, requires a signed-in user
 GET  /api/cron/emails          drains the email outbox, guarded by CRON_SECRET
 ```
@@ -191,6 +203,19 @@ What the Stripe webhook guarantees:
 
 Without Stripe configured the Billing page shows a plain note instead of
 buttons, and both billing routes answer `400` with the missing variable.
+
+### Other providers
+
+Polar, Dodo Payments, Lemon Squeezy, Paddle and PayPal each have a route and an
+adapter in `src/lib/billing/providers/`. They share one interface: verify the
+request, parse it into the same normalised event, then claim and write through
+`src/lib/billing/provider-webhook.ts`. Adding a provider means one adapter file,
+one registry entry, one route file and its secret in `.env.example`.
+
+Each route answers `503` until its signing secret is set, so a provider you do
+not use stays closed rather than accepting unsigned requests. PayPal verifies
+through its own API and therefore needs `PAYPAL_CLIENT_ID`,
+`PAYPAL_CLIENT_SECRET` and `PAYPAL_WEBHOOK_ID`.
 
 ## Email
 

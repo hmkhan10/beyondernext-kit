@@ -15,7 +15,7 @@ Before doing ANY task, read and internalize `.inloop` and `.cursorrules`, both a
 
 ## Quick reference
 
-- Stack: Next.js 15 App Router, React 19, TypeScript strict, Tailwind 3.4, Supabase, optional Clerk, Stripe.
+- Stack: Next.js 15 App Router, React 19, TypeScript strict, Tailwind 3.4, Supabase, optional Clerk, Stripe, provider webhook adapters (Polar, DodoPay, Lemon Squeezy, Paddle, PayPal).
 - Auth: always `getUser()` from `src/lib/auth/get-user.ts`.
 - Database: types from `src/lib/supabase/types`, admin client for writes, server client for reads.
 - SEO: always `generateSeoMetadata()` from `src/lib/seo`.

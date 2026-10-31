@@ -1,4 +1,5 @@
 import 'server-only';
+import type { ProviderId } from './providers/types';
 
 /**
  * Plan catalogue.
@@ -62,6 +63,40 @@ export function stripePriceIdFor(plan: PlanId): string | null {
 export function planIdForPriceId(priceId: string): PlanId | null {
   for (const id of PLAN_IDS) {
     if (stripePriceIdFor(id) === priceId) return id;
+  }
+  return null;
+}
+
+/**
+ * Product, variant, price, or plan id per provider, read from env.
+ *
+ * Each provider names the purchased thing differently: Polar and Dodo call it a
+ * product, Lemon Squeezy a variant, Paddle a price, PayPal a plan. The mapping
+ * stays configuration so a new region or test account is an env change, not a
+ * code change.
+ */
+const PROVIDER_PRICE_ENV: Record<ProviderId, Record<'pro' | 'enterprise', string>> = {
+  polar: { pro: 'POLAR_PRODUCT_PRO', enterprise: 'POLAR_PRODUCT_ENTERPRISE' },
+  dodopay: { pro: 'DODO_PRODUCT_PRO', enterprise: 'DODO_PRODUCT_ENTERPRISE' },
+  lemonsqueezy: {
+    pro: 'LEMONSQUEEZY_VARIANT_PRO',
+    enterprise: 'LEMONSQUEEZY_VARIANT_ENTERPRISE',
+  },
+  paddle: { pro: 'PADDLE_PRICE_PRO', enterprise: 'PADDLE_PRICE_ENTERPRISE' },
+  paypal: { pro: 'PAYPAL_PLAN_PRO', enterprise: 'PAYPAL_PLAN_ENTERPRISE' },
+};
+
+/** Map a provider's product id to a plan, or null when it is not configured. */
+export function planIdForProviderPrice(
+  provider: ProviderId,
+  priceId: string | null | undefined
+): PlanId | null {
+  if (!priceId) return null;
+
+  const env = PROVIDER_PRICE_ENV[provider];
+  for (const plan of ['pro', 'enterprise'] as const) {
+    const configured = process.env[env[plan]];
+    if (configured && configured.trim() === priceId.trim()) return plan;
   }
   return null;
 }
