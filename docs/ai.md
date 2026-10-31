@@ -11,7 +11,7 @@ Agent instruction files (auto-read by their tools):
 | File | Tool |
 | --- | --- |
 | `.inloop` | Universal context, read by every agent |
-| `apps/kit/.cursorrules` | Cursor |
+| `.cursorrules` | Cursor |
 | `CLAUDE.md` | Claude Code |
 | `AGENTS.md` | OpenCode, Codex, and other AGENTS.md-aware tools |
 | `.windsurfrules` | Windsurf |
@@ -23,10 +23,13 @@ MCP configuration (Stitch design server, auto-discovered):
 | File | Tool |
 | --- | --- |
 | `.cursor/mcp.json` | Cursor |
-| `.vscode/mcp.json` | VS Code |
 | `.mcp.json` | Claude Code |
 | `.gemini/settings.json` | Gemini CLI |
 | `opencode.json` | OpenCode |
+
+VS Code is the one tool with no shipped file: the kit does not contain a
+`.vscode/` directory. Create `.vscode/mcp.json` and copy the `mcpServers` block
+from `.mcp.json` if you want Stitch there too.
 
 The Stitch server is `@_davideast/stitch-mcp` (proxy), which reads
 `STITCH_API_KEY` from the environment and exposes `generate_screen_from_text`,
@@ -77,8 +80,9 @@ npx @_davideast/stitch-mcp init
 STITCH_API_KEY=your-key
 ```
 
-3. Open the project in your AI tool. The MCP config files are already there, so
-   Stitch is available immediately.
+3. Open the project in your AI tool. The config files for Cursor, Claude Code,
+   Gemini CLI, and OpenCode are already in the clone, so Stitch is available
+   immediately there. VS Code needs the one extra file noted above.
 
 4. Verify with the doctor command:
 
@@ -89,7 +93,8 @@ npx @_davideast/stitch-mcp doctor
 ## Tool-specific notes
 
 - Cursor: reads `.cursor/mcp.json` automatically.
-- VS Code: reads `.vscode/mcp.json` automatically.
+- VS Code: reads `.vscode/mcp.json`, but that file is not in the clone. Create it
+  from the `.mcp.json` block described above.
 - Claude Code: reads `.mcp.json` and `CLAUDE.md` automatically.
 - Gemini CLI: reads `.gemini/settings.json` and `GEMINI.md` if present.
 - OpenCode: reads `opencode.json` at the project root.

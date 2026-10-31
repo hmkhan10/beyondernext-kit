@@ -1,3 +1,8 @@
+# deps / build output. The kit is delivered as a standalone repository, so it
+# cannot rely on a parent ignore file for these two.
+node_modules/
+.next/
+
 .vercel
 .env*
 !.env.example

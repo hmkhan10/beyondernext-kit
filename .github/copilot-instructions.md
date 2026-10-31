@@ -1,6 +1,6 @@
 # Beyondernext Kit: Copilot Instructions
 
-Before any task, read `.inloop` and `apps/kit/.cursorrules`. Follow the In-Loop Engineering protocol: research, validate, think, plan, design, code, verify, repeat. No step is skipped.
+Before any task, read `.inloop` and `.cursorrules`, both at the repository root. Follow the In-Loop Engineering protocol: research, validate, think, plan, design, code, verify, repeat. No step is skipped.
 
 Mandatory rules:
 - Never commit, push, or deploy unless the user asked. Never delete a file unless authorized.
@@ -16,4 +16,4 @@ Mandatory rules:
 
 Checks: `npm run check` (lint, typecheck, db:types:check, build).
 
-Stitch setup (one time): `npx @_davideast/stitch-mcp init`. Set `STITCH_API_KEY` in `.env.local` to skip OAuth. MCP config files for Cursor, VS Code, and Claude Code are already in this repo. For OpenCode, Codex, or Gemini CLI, see `docs/ai.md`.
+Stitch setup (one time): `npx @_davideast/stitch-mcp init`. Set `STITCH_API_KEY` in `.env.local` to skip OAuth. MCP config files for Cursor, Claude Code, Gemini CLI, and OpenCode are already in this repo. VS Code has no shipped config: create `.vscode/mcp.json` from `.mcp.json`. Full guide: `docs/ai.md`.

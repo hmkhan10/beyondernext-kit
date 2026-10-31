@@ -21,8 +21,9 @@ npm run setup -- --data=tanstack
 
 `setup.sh` refuses Node versions older than 22, copies `.env.example` to `.env.local`
 without overwriting an existing copy, prints a warning when the copy still carries
-placeholder credentials, and runs `npm ci` from the workspace root so no nested
-`apps/kit/node_modules` appears.
+placeholder credentials, and installs from the nearest npm workspace root when the kit
+is inside one. A standalone clone has no parent workspace and no lockfile, so the
+script falls back to `npm install` in the kit directory.
 
 The optional `--data` flag picks your client data layer and prunes the other one
 before install: `--data=nextjs` keeps SWR, `--data=tanstack` keeps TanStack Query.
@@ -300,10 +301,11 @@ just code. Every clone contains:
   in-loop protocol (research, validate, think, plan, design, code, verify,
   repeat) and to get your approval before schema, auth, webhook, dependency, or
   deploy changes.
-- MCP configuration for the Stitch design server (`.cursor/mcp.json`,
-  `.vscode/mcp.json`, `.mcp.json`, `.gemini/settings.json`, `opencode.json`),
-  so the AI designs pages live with `generate_screen_from_text` and
-  `get_screen_code` instead of guessing layouts.
+- MCP configuration for the Stitch design server (`.cursor/mcp.json`, `.mcp.json`,
+  `.gemini/settings.json`, `opencode.json`), so the AI designs pages live with
+  `generate_screen_from_text` and `get_screen_code` instead of guessing layouts.
+  VS Code is the only tool without a shipped config file; add `.vscode/mcp.json`
+  yourself as described in [docs/ai.md](docs/ai.md).
 
 One-time setup:
 

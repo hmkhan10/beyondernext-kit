@@ -4,7 +4,7 @@ This repository is a Beyondernext kit. Every agent working on it must follow the
 
 ## Before any task
 
-1. Read `.inloop` (root) and `apps/kit/.cursorrules`.
+1. Read `.inloop` and `.cursorrules`, both at the repository root.
 2. State the goal and the acceptance check in one sentence.
 3. Follow the In-Loop Engineering protocol: research, validate, think, plan, design, code, verify, repeat.
 
@@ -33,4 +33,7 @@ npm run check   # lint, typecheck, db:types:check, build
 npx @_davideast/stitch-mcp init
 ```
 
-Set `STITCH_API_KEY` in `.env.local` to skip OAuth. MCP config files for Cursor, VS Code, and Claude Code are already in this repo. For OpenCode, Codex, or Gemini CLI, see `docs/ai.md`.
+Set `STITCH_API_KEY` in `.env.local` to skip OAuth. MCP config files for Cursor,
+Claude Code, Gemini CLI, and OpenCode are already in this repo. VS Code has no
+shipped config: create `.vscode/mcp.json` from `.mcp.json`. Full guide:
+`docs/ai.md`.

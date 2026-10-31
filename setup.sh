@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Bootstraps a fresh clone of the kit.
-# Run it from apps/kit:  ./setup.sh
+# Run it from the kit directory. In a delivered clone the kit is the repository
+# root, so plain ./setup.sh works.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -84,12 +85,15 @@ if ! grep -qE "^RESEND_API_KEY=.+" .env.local; then
 fi
 
 # --- deps --------------------------------------------------------------
-# The kit normally ships inside the monorepo, so install from the workspace
-# root: a nested apps/kit/node_modules then never appears and the site
-# workspace is installed alongside it. Walk every parent directory rather than
+# Two layouts have to work. Inside the authoring monorepo the kit sits under a
+# workspace root, and installing from that root is what keeps a nested
+# `node_modules` from appearing on top of the tree npm already resolved. In a
+# delivered clone the kit is the whole repository, no parent manifest matches,
+# and the install falls through to this directory: `npm ci` when a lockfile is
+# here, otherwise `npm install`. Walk every parent directory rather than
 # checking one level up, because npm/pnpm/turbo roots are not always the
-# immediate parent. Prefer npm ci over npm install: ci reproduces the
-# lockfile, install rewrites it, and two machines ended up with two trees.
+# immediate parent. Prefer npm ci over npm install: ci reproduces the lockfile,
+# install rewrites it, and two machines ended up with two trees.
 ws=""
 d="$(pwd)"
 while [ "$d" != "/" ]; do
