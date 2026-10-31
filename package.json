@@ -1,5 +1,5 @@
 {
-  "name": "@beyondernext/kit",
+  "name": "your-app",
   "version": "1.0.0",
   "private": true,
   "description": "Production-ready Next.js SaaS starter: Supabase auth, webhooks, shadcn/ui, and a dashboard.",

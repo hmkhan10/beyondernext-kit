@@ -31,8 +31,7 @@ Standard user flow:
 | Forms | react-hook-form + zod + shadcn Form | ^7.89.0 / ^3.24.1 |
 | Icons | lucide-react | ^0.469.0 |
 | Motion | framer-motion | ^11.15.0 |
-| Charts | recharts | ^3.10.1 |
-| Data fetching | SWR | ^2.5.1 |
+| Data fetching | SWR or TanStack Query, one kept by setup | ^2.5.1 / ^5.105.0 |
 | Toasts | sonner | ^2.0.8 |
 
 Folder structure:
@@ -43,8 +42,11 @@ src/
     (auth)/
       login/          email and password sign in, magic link, OAuth
       signup/         account creation
-    (dashboard)/      gated dashboard and settings routes
+    (dashboard)/      gated dashboard, billing, and settings routes
     api/
+      billing/checkout/  Stripe checkout session
+      billing/portal/    Stripe customer portal session
+      cron/emails/       drains the email_outbox, bearer guarded
       dashboard/stats/   dashboard summary endpoint
       webhooks/payment/  generic payment webhook
       webhooks/whop/     Whop membership webhook
@@ -59,21 +61,29 @@ src/
     ui/               shadcn primitives: Button, Input, Dialog, Table, Form
     design/           sections: DashboardShell, PricingCard, EmptyState, hero
     seo/              JsonLd and FAQ components, schema objects
-    providers/        AppProviders (next-themes)
+    providers/        AppProviders (next-themes) and ReactQueryProvider for the TanStack build
   lib/
     auth/get-user.ts        unified getUser() for Supabase and Clerk
+    billing/                plans, Stripe client, subscription sync
+    email/                  templates and Resend outbox drain
     supabase/               client, server, admin, service-role, types
-    hooks/                  use-dashboard-stats (SWR)
+    hooks/                  use-dashboard-stats (SWR or TanStack Query)
+    env.ts                  placeholder-aware configuration guard
+    rate-limit.ts           per-IP limiter for auth routes
     seo.ts                  generateSeoMetadata()
   middleware.ts       auth gate for /dashboard, /settings, /billing
-supabase/schema.sql   profiles table, RLS policies, trigger
+supabase/schema.sql   5 tables, RLS policies, triggers
+supabase/smoke.sql    applies the schema to Postgres and asserts the contract
 ```
 
-Env vars this app reads: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PROVIDER`, `PAYMENT_WEBHOOK_SECRET`, `WHOP_WEBHOOK_SECRET`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_NAME`.
+Env vars this app reads are listed with descriptions in `.env.example`. The
+hard requirements are `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+and `SUPABASE_SERVICE_ROLE_KEY`. Everything else (Clerk, Stripe, Whop, Resend,
+Upstash, Stitch) is optional and disabled until its block is filled in.
 
 ## 3. Design System Rules
 
-Product UI (OpenDesign tokens, source of truth `src/app/globals.css`):
+Product UI (design tokens live in `src/app/globals.css`):
 
 - All color lives in CSS variables consumed as shadcn tokens: `bg-background`, `text-foreground`, `border-border`, `bg-primary`, `text-muted-foreground`. Never hardcode a hex value in a component.
 - Brand ramp: `--primary` = `hsl(234 56% 60%)` (indigo). Hover and active stops come from the same hue.
